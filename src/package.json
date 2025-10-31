@@ -1,0 +1,60 @@
+{
+  "name": "organization-management-system",
+  "version": "1.0.0",
+  "description": "Enterprise Organization & Geographic Master Management System - Frontend Only",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "start": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.26.0",
+    "lucide-react": "^0.439.0",
+    "recharts": "^2.12.7",
+    "date-fns": "^3.6.0",
+    "class-variance-authority": "^0.7.0",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^2.5.2"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.5",
+    "@types/react-dom": "^18.3.0",
+    "@typescript-eslint/eslint-plugin": "^8.4.0",
+    "@typescript-eslint/parser": "^8.4.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "autoprefixer": "^10.4.20",
+    "eslint": "^9.9.1",
+    "eslint-plugin-react-hooks": "^5.1.0-rc.0",
+    "eslint-plugin-react-refresh": "^0.4.11",
+    "postcss": "^8.4.45",
+    "tailwindcss": "^4.0.0-alpha.25",
+    "typescript": "^5.5.4",
+    "vite": "^5.4.3"
+  },
+  "keywords": [
+    "organization-management",
+    "enterprise",
+    "react",
+    "tailwindcss",
+    "fluent-design",
+    "master-data-management"
+  ],
+  "author": "MOBILISE APP LAB LIMITED",
+  "license": "PROPRIETARY",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mobilise/organization-management.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mobilise/organization-management/issues",
+    "email": "support@mobilise.com"
+  },
+  "homepage": "https://github.com/mobilise/organization-management#readme"
+}

@@ -1,0 +1,158 @@
+# ============================================================================
+# Dependabot Configuration
+# ============================================================================
+#
+# Dependabot automatically creates pull requests to keep dependencies up to date.
+#
+# Documentation: https://docs.github.com/en/code-security/dependabot
+#
+# ============================================================================
+
+version: 2
+
+updates:
+  # ============================================================================
+  # NPM DEPENDENCIES
+  # ============================================================================
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "02:00"
+      timezone: "Europe/London"
+    
+    # Allow up to 10 open PRs at a time
+    open-pull-requests-limit: 10
+    
+    # Assignees for dependency PRs
+    assignees:
+      - "mobilise-dev-team"
+    
+    # Labels to apply to dependency PRs
+    labels:
+      - "dependencies"
+      - "automated"
+    
+    # Commit message prefix
+    commit-message:
+      prefix: "chore"
+      prefix-development: "chore"
+      include: "scope"
+    
+    # Versioning strategy
+    versioning-strategy: "increase"
+    
+    # Security updates
+    # Automatically merge security updates for patch and minor versions
+    # auto-merge: true
+    
+    # Groups
+    groups:
+      # Group all React-related updates
+      react:
+        patterns:
+          - "react*"
+          - "@types/react*"
+      
+      # Group all TypeScript updates
+      typescript:
+        patterns:
+          - "typescript"
+          - "@typescript-eslint/*"
+      
+      # Group all Tailwind updates
+      tailwind:
+        patterns:
+          - "tailwindcss"
+          - "autoprefixer"
+          - "postcss"
+      
+      # Group all Vite updates
+      vite:
+        patterns:
+          - "vite*"
+          - "@vitejs/*"
+      
+      # Group all ESLint updates
+      eslint:
+        patterns:
+          - "eslint*"
+      
+      # Group all development dependencies
+      dev-dependencies:
+        dependency-type: "development"
+        update-types:
+          - "minor"
+          - "patch"
+    
+    # Ignore specific dependencies (if needed)
+    ignore:
+      # Example: ignore major version updates for stable dependencies
+      # - dependency-name: "react"
+      #   update-types: ["version-update:semver-major"]
+    
+    # Allow dependencies
+    allow:
+      - dependency-type: "all"
+    
+    # Reviewers (optional)
+    reviewers:
+      - "mobilise-dev-team"
+
+  # ============================================================================
+  # GITHUB ACTIONS
+  # ============================================================================
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "02:00"
+      timezone: "Europe/London"
+    
+    open-pull-requests-limit: 5
+    
+    labels:
+      - "dependencies"
+      - "github-actions"
+      - "automated"
+    
+    commit-message:
+      prefix: "ci"
+      include: "scope"
+
+# ============================================================================
+# CONFIGURATION NOTES
+# ============================================================================
+#
+# 1. Dependabot creates PRs for:
+#    - Security updates (high priority)
+#    - Version updates (based on schedule)
+#    - Grouped updates (related dependencies)
+#
+# 2. PR Naming Convention:
+#    - "Bump [package] from [old-version] to [new-version]"
+#
+# 3. Security Updates:
+#    - Created immediately when vulnerability is detected
+#    - Labeled with "security"
+#    - Should be reviewed and merged ASAP
+#
+# 4. Version Updates:
+#    - Grouped by ecosystem (React, TypeScript, etc.)
+#    - Created weekly on Mondays
+#    - Require manual review and approval
+#
+# 5. Best Practices:
+#    - Review and merge security updates within 48 hours
+#    - Test grouped updates in a staging environment
+#    - Keep dependencies up to date to reduce security risk
+#    - Use semantic versioning to manage breaking changes
+#
+# 6. Enable Auto-Merge (Optional):
+#    - Uncomment "auto-merge: true" for low-risk dependencies
+#    - Requires branch protection rules to be configured
+#    - Recommended for patch updates only
+#
+# ============================================================================

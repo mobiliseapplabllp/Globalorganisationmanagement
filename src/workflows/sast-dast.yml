@@ -1,0 +1,339 @@
+name: Security Scanning (SAST & DAST)
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  schedule:
+    # Run security scans weekly on Mondays at 2 AM UTC
+    - cron: '0 2 * * 1'
+
+permissions:
+  contents: read
+  security-events: write
+  pull-requests: write
+
+jobs:
+  # ============================================================================
+  # LINTING & CODE QUALITY
+  # ============================================================================
+  eslint:
+    name: ESLint Security Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+        continue-on-error: true
+
+      - name: Run ESLint with security plugin
+        run: |
+          npm install --save-dev eslint-plugin-security
+          npx eslint . --ext .js,.jsx,.ts,.tsx --plugin security --max-warnings 0
+        continue-on-error: true
+
+  # ============================================================================
+  # DEPENDENCY SCANNING
+  # ============================================================================
+  dependency-scan:
+    name: npm Audit & Dependency Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run npm audit
+        run: npm audit --audit-level=moderate
+        continue-on-error: true
+
+      - name: Generate audit report
+        run: npm audit --json > audit-report.json
+        continue-on-error: true
+
+      - name: Upload audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-audit-report
+          path: audit-report.json
+
+  # ============================================================================
+  # SAST - SONARCLOUD
+  # ============================================================================
+  sonarcloud:
+    name: SonarCloud SAST Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Shallow clones should be disabled for better analysis
+
+      - name: SonarCloud Scan
+        uses: SonarSource/sonarcloud-github-action@master
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        # CONFIGURATION REQUIRED:
+        # 1. Go to https://sonarcloud.io and create a project
+        # 2. Add SONAR_TOKEN to GitHub Secrets (Settings > Secrets > Actions)
+        # 3. Create sonar-project.properties file in repository root:
+        #
+        # sonar.projectKey=mobilise_organization-management
+        # sonar.organization=mobilise
+        # sonar.sources=src,components,lib
+        # sonar.tests=
+        # sonar.exclusions=**/node_modules/**,**/*.test.js,**/*.spec.js
+        # sonar.javascript.lcov.reportPaths=coverage/lcov.info
+        continue-on-error: true
+
+  # ============================================================================
+  # SAST - CODEQL (GitHub Advanced Security)
+  # ============================================================================
+  codeql:
+    name: CodeQL Security Analysis
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        language: ['javascript']
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          # Override automatic language detection by providing a comma-separated list:
+          # queries: security-extended,security-and-quality
+
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@v3
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:${{ matrix.language }}"
+
+  # ============================================================================
+  # SECRET SCANNING
+  # ============================================================================
+  secret-scan:
+    name: Secret Scanning (TruffleHog)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Full history for secret scanning
+
+      - name: Run TruffleHog
+        uses: trufflesecurity/trufflehog@main
+        with:
+          path: ./
+          base: main
+          head: HEAD
+          extra_args: --debug --only-verified
+        continue-on-error: true
+
+  # ============================================================================
+  # DAST - OWASP ZAP (Dynamic Application Security Testing)
+  # ============================================================================
+  zap-scan:
+    name: OWASP ZAP DAST Scan
+    runs-on: ubuntu-latest
+    # Only run DAST on main branch (requires running application)
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build application
+        run: npm run build
+        continue-on-error: true
+
+      - name: Start application
+        run: |
+          npm start &
+          sleep 30  # Wait for application to start
+        env:
+          REACT_APP_API_BASE_URL: http://localhost:3000/api
+        continue-on-error: true
+
+      - name: OWASP ZAP Baseline Scan
+        uses: zaproxy/action-baseline@v0.10.0
+        with:
+          target: 'http://localhost:3000'
+          rules_file_name: '.zap/rules.tsv'
+          cmd_options: '-a'
+        # CONFIGURATION REQUIRED:
+        # 1. Create .zap/rules.tsv file to customize ZAP rules
+        # 2. Set ZAP_TARGET_URL in GitHub Secrets for production scans
+        # 3. For authenticated scans, provide ZAP_AUTH_HEADER secret
+        continue-on-error: true
+
+      - name: Upload ZAP report
+        uses: actions/upload-artifact@v4
+        with:
+          name: zap-scan-report
+          path: zap-report.html
+        if: always()
+
+  # ============================================================================
+  # LICENSE COMPLIANCE
+  # ============================================================================
+  license-check:
+    name: License Compliance Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check licenses
+        run: |
+          npx license-checker --summary
+          npx license-checker --json > licenses.json
+        continue-on-error: true
+
+      - name: Upload license report
+        uses: actions/upload-artifact@v4
+        with:
+          name: license-report
+          path: licenses.json
+
+  # ============================================================================
+  # ACCESSIBILITY TESTING
+  # ============================================================================
+  accessibility:
+    name: Accessibility (a11y) Testing
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build application
+        run: npm run build
+        continue-on-error: true
+
+      - name: Start application
+        run: |
+          npm start &
+          sleep 30
+        continue-on-error: true
+
+      - name: Run axe accessibility tests
+        run: |
+          npm install --save-dev @axe-core/cli
+          npx axe http://localhost:3000 --exit
+        continue-on-error: true
+
+  # ============================================================================
+  # SECURITY SUMMARY
+  # ============================================================================
+  security-summary:
+    name: Security Scan Summary
+    runs-on: ubuntu-latest
+    needs: [eslint, dependency-scan, secret-scan]
+    if: always()
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Generate summary
+        run: |
+          echo "## Security Scan Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "✅ ESLint: ${{ needs.eslint.result }}" >> $GITHUB_STEP_SUMMARY
+          echo "✅ Dependency Scan: ${{ needs.dependency-scan.result }}" >> $GITHUB_STEP_SUMMARY
+          echo "✅ Secret Scan: ${{ needs.secret-scan.result }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "View detailed reports in workflow artifacts." >> $GITHUB_STEP_SUMMARY
+
+# ============================================================================
+# CONFIGURATION INSTRUCTIONS
+# ============================================================================
+#
+# To enable all security scans, configure the following GitHub Secrets:
+# (Settings > Secrets and variables > Actions > New repository secret)
+#
+# 1. SONAR_TOKEN
+#    - Sign up at https://sonarcloud.io
+#    - Create a new project
+#    - Generate a token: My Account > Security > Generate Tokens
+#    - Add token to GitHub Secrets
+#    - Create sonar-project.properties file in repository root
+#
+# 2. ZAP_TARGET_URL (optional, for production DAST scans)
+#    - URL of deployed application (e.g., https://app.mobilise.com)
+#
+# 3. ZAP_AUTH_HEADER (optional, for authenticated scans)
+#    - Authorization header value (e.g., Bearer <token>)
+#
+# To run scans locally:
+#
+# ESLint:
+#   npm run lint
+#
+# npm audit:
+#   npm audit
+#
+# TruffleHog (secrets):
+#   docker run --rm -v $(pwd):/repo trufflesecurity/trufflehog:latest filesystem /repo
+#
+# OWASP ZAP:
+#   docker run -v $(pwd):/zap/wrk/:rw -t owasp/zap2docker-stable zap-baseline.py \
+#     -t http://localhost:3000 -r zap-report.html
+#
+# axe accessibility:
+#   npm install --save-dev @axe-core/cli
+#   npx axe http://localhost:3000
+#
+# ============================================================================
