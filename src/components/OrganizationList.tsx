@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { Organization } from '../types';
 import { mockOrganizations } from '../lib/mockData';
+import { useLanguage } from '../contexts/LanguageContext';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
@@ -43,7 +44,7 @@ import {
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
 import { Checkbox } from './ui/checkbox';
-import { getStatusVariant, exportToCSV, exportToJSON, filterBySearch } from '../lib/utils';
+import { getStatusVariant, exportToCSV, exportToJSON, filterBySearch, getStatusTranslationKey } from '../lib/utils';
 import { OrganizationDrawer } from './OrganizationDrawer';
 import { toast } from 'sonner@2.0.3';
 import {
@@ -60,6 +61,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/
 import { Separator } from './ui/separator';
 
 export function OrganizationList() {
+  const { t } = useLanguage();
   const [organizations, setOrganizations] = useState<Organization[]>(mockOrganizations);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedOrg, setSelectedOrg] = useState<Organization | null>(null);
@@ -100,7 +102,7 @@ export function OrganizationList() {
   const confirmDelete = () => {
     if (orgToDelete) {
       setOrganizations(organizations.filter(org => org.id !== orgToDelete));
-      toast.success('Organization deleted successfully');
+      toast.success(t('org.toast.deleted'));
       setOrgToDelete(null);
       setDeleteDialogOpen(false);
     }
@@ -110,10 +112,10 @@ export function OrganizationList() {
     const exists = organizations.find(o => o.id === org.id);
     if (exists) {
       setOrganizations(organizations.map(o => (o.id === org.id ? org : o)));
-      toast.success('Organization updated successfully');
+      toast.success(t('org.toast.updated'));
     } else {
       setOrganizations([...organizations, org]);
-      toast.success('Organization created successfully');
+      toast.success(t('org.toast.created'));
     }
     setIsDrawerOpen(false);
   };
@@ -122,10 +124,10 @@ export function OrganizationList() {
     if (selectedIds.length > 0) {
       const selectedOrgs = organizations.filter(org => selectedIds.includes(org.id));
       exportToJSON(selectedOrgs, 'organizations');
-      toast.success(`Exported ${selectedIds.length} organizations`);
+      toast.success(t('org.toast.exported').replace('{count}', String(selectedIds.length)));
     } else {
       exportToJSON(organizations, 'organizations');
-      toast.success('All organizations exported');
+      toast.success(t('org.toast.exportedAll'));
     }
   };
 
@@ -136,7 +138,7 @@ export function OrganizationList() {
     input.onchange = (e) => {
       const file = (e.target as HTMLInputElement).files?.[0];
       if (file) {
-        toast.success('Import initiated - Pending approval (Maker-Checker)');
+        toast.success(t('org.toast.importInitiated'));
       }
     };
     input.click();
@@ -193,22 +195,22 @@ export function OrganizationList() {
     a.download = 'organization_template.csv';
     a.click();
     window.URL.revokeObjectURL(url);
-    toast.success('Template downloaded successfully');
+    toast.success(t('org.toast.templateDownloaded'));
   };
 
   const handleAIAction = (action: string) => {
     switch (action) {
       case 'optimize':
-        toast.success('AI analyzing organization structure for optimization opportunities...');
+        toast.success(t('org.toast.aiOptimizing'));
         break;
       case 'validate':
-        toast.success('AI validating data completeness and accuracy...');
+        toast.success(t('org.toast.aiValidating'));
         break;
       case 'suggest':
-        toast.success('AI generating organizational hierarchy suggestions...');
+        toast.success(t('org.toast.aiSuggesting'));
         break;
       case 'duplicate':
-        toast.success('AI detecting potential duplicate organizations...');
+        toast.success(t('org.toast.aiDetecting'));
         break;
       default:
         break;
@@ -226,9 +228,9 @@ export function OrganizationList() {
           <div className="flex items-center gap-3">
             <Building2 className="h-6 w-6 text-blue-600" />
             <div>
-              <h2 className="text-neutral-900">Organizations</h2>
+              <h2 className="text-neutral-900">{t('org.title')}</h2>
               <p className="text-sm text-neutral-600">
-                Manage organizational hierarchy and master data
+                {t('org.subtitle')}
               </p>
             </div>
           </div>
@@ -239,15 +241,15 @@ export function OrganizationList() {
               className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200 hover:from-blue-100 hover:to-indigo-100"
             >
               <FileDown className="mr-2 h-4 w-4 text-blue-600" />
-              Template
+              {t('org.template')}
             </Button>
             <Button variant="outline" onClick={handleBulkImport}>
               <Upload className="mr-2 h-4 w-4" />
-              Bulk Import
+              {t('action.import')}
             </Button>
             <Button variant="outline" onClick={handleBulkExport}>
               <Download className="mr-2 h-4 w-4" />
-              Export
+              {t('action.export')}
             </Button>
             <Button 
               variant="outline"
@@ -255,11 +257,11 @@ export function OrganizationList() {
               className="bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200 hover:from-purple-100 hover:to-pink-100"
             >
               <Sparkles className="mr-2 h-4 w-4 text-purple-600" />
-              AI Insights
+              {t('analytics.aiInsights')}
             </Button>
             <Button onClick={handleAddNew}>
               <Plus className="mr-2 h-4 w-4" />
-              Add New
+              {t('org.addNew')}
             </Button>
           </div>
         </div>
@@ -268,7 +270,7 @@ export function OrganizationList() {
           <div className="relative flex-1 max-w-md">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
             <Input
-              placeholder="Search organizations..."
+              placeholder={t('org.searchPlaceholder')}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-9"
@@ -276,7 +278,7 @@ export function OrganizationList() {
           </div>
           {selectedIds.length > 0 && (
             <Badge variant="secondary">
-              {selectedIds.length} selected
+              {t('table.selected').replace('{count}', String(selectedIds.length))}
             </Badge>
           )}
         </div>
@@ -285,27 +287,27 @@ export function OrganizationList() {
       <MicroDashboard
         stats={[
           {
-            label: 'Total Organizations',
+            label: t('org.totalOrganizations'),
             value: organizations.length,
             icon: Building2,
             trend: { value: 12, isPositive: true },
             color: 'blue',
           },
           {
-            label: 'Active',
+            label: t('dashboard.active'),
             value: activeOrgs,
             icon: CheckCircle,
             trend: { value: 8, isPositive: true },
             color: 'green',
           },
           {
-            label: 'Inactive',
+            label: t('dashboard.inactive'),
             value: inactiveOrgs,
             icon: AlertTriangle,
             color: 'orange',
           },
           {
-            label: 'Countries',
+            label: t('org.countries'),
             value: uniqueCountries,
             icon: Globe,
             color: 'purple',
@@ -323,8 +325,8 @@ export function OrganizationList() {
                     <Sparkles className="h-4 w-4 text-purple-600" />
                   </div>
                   <div>
-                    <CardTitle className="text-base">AI-Powered Insights</CardTitle>
-                    <CardDescription className="text-xs">Intelligent analysis and recommendations for your organizations</CardDescription>
+                    <CardTitle className="text-base">{t('org.ai.title')}</CardTitle>
+                    <CardDescription className="text-xs">{t('org.ai.description')}</CardDescription>
                   </div>
                 </div>
                 <Button 
@@ -346,10 +348,10 @@ export function OrganizationList() {
                 >
                   <div className="flex items-center gap-2 mb-1.5 w-full">
                     <TrendingUp className="h-4 w-4 text-purple-600" />
-                    <span className="text-sm">Optimize Structure</span>
+                    <span className="text-sm">{t('org.ai.optimizeStructure')}</span>
                   </div>
                   <span className="text-xs text-neutral-600 text-left">
-                    Analyze and suggest organizational improvements
+                    {t('org.ai.optimizeDescription')}
                   </span>
                 </Button>
 
@@ -360,10 +362,10 @@ export function OrganizationList() {
                 >
                   <div className="flex items-center gap-2 mb-1.5 w-full">
                     <CheckCircle className="h-4 w-4 text-green-600" />
-                    <span className="text-sm">Validate Data</span>
+                    <span className="text-sm">{t('org.ai.validateData')}</span>
                   </div>
                   <span className="text-xs text-neutral-600 text-left">
-                    Check completeness and accuracy of records
+                    {t('org.ai.validateDescription')}
                   </span>
                 </Button>
 
@@ -374,10 +376,10 @@ export function OrganizationList() {
                 >
                   <div className="flex items-center gap-2 mb-1.5 w-full">
                     <FileText className="h-4 w-4 text-blue-600" />
-                    <span className="text-sm">Hierarchy Suggestions</span>
+                    <span className="text-sm">{t('org.ai.hierarchySuggestions')}</span>
                   </div>
                   <span className="text-xs text-neutral-600 text-left">
-                    Get AI recommendations for org structure
+                    {t('org.ai.hierarchyDescription')}
                   </span>
                 </Button>
 
@@ -388,10 +390,10 @@ export function OrganizationList() {
                 >
                   <div className="flex items-center gap-2 mb-1.5 w-full">
                     <AlertTriangle className="h-4 w-4 text-orange-600" />
-                    <span className="text-sm">Detect Duplicates</span>
+                    <span className="text-sm">{t('org.ai.detectDuplicates')}</span>
                   </div>
                   <span className="text-xs text-neutral-600 text-left">
-                    Find and merge duplicate organizations
+                    {t('org.ai.detectDescription')}
                   </span>
                 </Button>
               </div>
@@ -403,23 +405,23 @@ export function OrganizationList() {
                   <div className="flex items-center gap-1.5">
                     <CheckCircle className="h-3.5 w-3.5 text-green-600" />
                     <span className="text-neutral-600">
-                      <span className="text-neutral-900">95%</span> data quality score
+                      <span className="text-neutral-900">95%</span> {t('org.ai.dataQuality')}
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <TrendingUp className="h-3.5 w-3.5 text-blue-600" />
                     <span className="text-neutral-600">
-                      <span className="text-neutral-900">3</span> optimization opportunities
+                      <span className="text-neutral-900">3</span> {t('org.ai.optimizationOpportunities')}
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <AlertTriangle className="h-3.5 w-3.5 text-orange-600" />
                     <span className="text-neutral-600">
-                      <span className="text-neutral-900">2</span> potential duplicates
+                      <span className="text-neutral-900">2</span> {t('org.ai.potentialDuplicates')}
                     </span>
                   </div>
                 </div>
-                <span className="text-neutral-500">Last analyzed: 2 hours ago</span>
+                <span className="text-neutral-500">{t('org.ai.lastAnalyzed').replace('{time}', '2 hours ago')}</span>
               </div>
             </CardContent>
           </Card>
@@ -436,13 +438,13 @@ export function OrganizationList() {
                   onCheckedChange={toggleSelectAll}
                 />
               </TableHead>
-              <TableHead>Organization Name</TableHead>
-              <TableHead>Code</TableHead>
-              <TableHead>Type</TableHead>
-              <TableHead>Industry</TableHead>
-              <TableHead>Country</TableHead>
-              <TableHead>Currency</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{t('org.table.orgName')}</TableHead>
+              <TableHead>{t('org.table.code')}</TableHead>
+              <TableHead>{t('org.table.type')}</TableHead>
+              <TableHead>{t('org.table.industry')}</TableHead>
+              <TableHead>{t('org.table.country')}</TableHead>
+              <TableHead>{t('org.table.currency')}</TableHead>
+              <TableHead>{t('org.table.status')}</TableHead>
               <TableHead className="w-12"></TableHead>
             </TableRow>
           </TableHeader>
@@ -450,7 +452,7 @@ export function OrganizationList() {
             {filteredOrganizations.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={9} className="h-24 text-center text-neutral-500">
-                  No organizations found. Start by adding one.
+                  {t('org.table.noOrgs')}
                 </TableCell>
               </TableRow>
             ) : (
@@ -480,7 +482,7 @@ export function OrganizationList() {
                   <TableCell className="text-neutral-600">{org.countryId}</TableCell>
                   <TableCell className="text-neutral-600">{org.currency}</TableCell>
                   <TableCell>
-                    <Badge variant={getStatusVariant(org.status)}>{org.status}</Badge>
+                    <Badge variant={getStatusVariant(org.status)}>{t(getStatusTranslationKey(org.status))}</Badge>
                   </TableCell>
                   <TableCell onClick={(e) => e.stopPropagation()}>
                     <DropdownMenu>
@@ -490,19 +492,19 @@ export function OrganizationList() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                        <DropdownMenuLabel>{t('org.dropdown.actions')}</DropdownMenuLabel>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem onClick={(e) => handleRowClick(org)}>
                           <Eye className="mr-2 h-4 w-4" />
-                          View Details
+                          {t('org.dropdown.viewDetails')}
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={(e) => handleEdit(org, e)}>
                           <Edit className="mr-2 h-4 w-4" />
-                          Edit
+                          {t('org.dropdown.edit')}
                         </DropdownMenuItem>
                         <DropdownMenuItem>
                           <Archive className="mr-2 h-4 w-4" />
-                          Archive
+                          {t('org.dropdown.archive')}
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
@@ -510,7 +512,7 @@ export function OrganizationList() {
                           onClick={(e) => handleDelete(org.id, e)}
                         >
                           <Trash2 className="mr-2 h-4 w-4" />
-                          Delete
+                          {t('org.dropdown.delete')}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -532,15 +534,15 @@ export function OrganizationList() {
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogTitle>{t('org.deleteDialog.title')}</AlertDialogTitle>
             <AlertDialogDescription>
-              This action requires approval. Deleting an organization will affect all linked Profit Centers and Cost Centers. This change will be subject to Maker-Checker approval.
+              {t('org.deleteDialog.description')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t('org.deleteDialog.cancel')}</AlertDialogCancel>
             <AlertDialogAction onClick={confirmDelete} className="bg-red-600 hover:bg-red-700">
-              Delete
+              {t('org.deleteDialog.delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

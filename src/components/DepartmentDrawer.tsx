@@ -13,6 +13,7 @@ import { ScrollArea } from './ui/scroll-area';
 import { Users, Info, Clock } from 'lucide-react';
 import { toast } from 'sonner@2.0.3';
 import { sanitizeInput, isValidCode, validateFormData } from '../lib/securityUtils';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface DepartmentDrawerProps {
   open: boolean;
@@ -27,6 +28,7 @@ export function DepartmentDrawer({
   department,
   onSave,
 }: DepartmentDrawerProps) {
+  const { t } = useLanguage();
   const [formData, setFormData] = useState<Partial<Department>>({});
 
   useEffect(() => {
@@ -55,7 +57,7 @@ export function DepartmentDrawer({
 
     // Additional validation
     if (formData.code && !isValidCode(formData.code)) {
-      toast.error('Department code must be alphanumeric (2-20 characters)');
+      toast.error(t('validation.alphanumeric'));
       return;
     }
 
@@ -75,7 +77,7 @@ export function DepartmentDrawer({
     } as Department;
 
     onSave(savedDept);
-    toast.success(`Department ${department ? 'updated' : 'created'} successfully`);
+    toast.success(department ? t('message.updateSuccess') : t('message.createSuccess'));
     onOpenChange(false);
   };
 
@@ -85,10 +87,10 @@ export function DepartmentDrawer({
         <SheetHeader className="px-6 py-4 border-b bg-gradient-to-r from-blue-50 to-cyan-50">
           <SheetTitle className="flex items-center gap-2">
             <Users className="h-5 w-5 text-blue-600" />
-            {department ? 'Edit' : 'New'} Department
+            {department ? t('deptDrawer.edit') : t('deptDrawer.new')} {t('deptDrawer.title')}
           </SheetTitle>
           <SheetDescription>
-            {department ? 'Update department information and settings' : 'Create a new department'}
+            {department ? t('deptDrawer.editDescription') : t('deptDrawer.createDescription')}
           </SheetDescription>
         </SheetHeader>
 
@@ -97,11 +99,11 @@ export function DepartmentDrawer({
             <TabsList>
               <TabsTrigger value="details">
                 <Info className="h-4 w-4 mr-2" />
-                Details
+                {t('deptDrawer.tabDetails')}
               </TabsTrigger>
               <TabsTrigger value="activity">
                 <Clock className="h-4 w-4 mr-2" />
-                Activity Log
+                {t('deptDrawer.tabActivityLog')}
               </TabsTrigger>
             </TabsList>
           </div>
@@ -111,22 +113,22 @@ export function DepartmentDrawer({
               <TabsContent value="details" className="mt-0 space-y-4">
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="deptName">Department Name *</Label>
+                    <Label htmlFor="deptName">{t('deptDrawer.departmentName')} *</Label>
                     <Input
                       id="deptName"
                       value={formData.departmentName || ''}
                       onChange={(e) => setFormData({ ...formData, departmentName: e.target.value })}
-                      placeholder="Enter department name"
+                      placeholder={t('deptDrawer.departmentNamePlaceholder')}
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="code">Department Code *</Label>
+                    <Label htmlFor="code">{t('deptDrawer.departmentCode')} *</Label>
                     <Input
                       id="code"
                       value={formData.code || ''}
                       onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
-                      placeholder="DEPT-001"
+                      placeholder={t('deptDrawer.codePlaceholder')}
                       maxLength={20}
                     />
                   </div>
@@ -134,13 +136,13 @@ export function DepartmentDrawer({
 
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="head">Department Head</Label>
+                    <Label htmlFor="head">{t('deptDrawer.departmentHead')}</Label>
                     <Select
                       value={formData.headId || ''}
                       onValueChange={(value) => setFormData({ ...formData, headId: value })}
                     >
                       <SelectTrigger id="head">
-                        <SelectValue placeholder="Select head" />
+                        <SelectValue placeholder={t('deptDrawer.selectHead')} />
                       </SelectTrigger>
                       <SelectContent>
                         {mockUsers.map((user) => (
@@ -153,50 +155,50 @@ export function DepartmentDrawer({
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="function">Function</Label>
+                    <Label htmlFor="function">{t('deptDrawer.function')}</Label>
                     <Select
                       value={formData.function || ''}
                       onValueChange={(value) => setFormData({ ...formData, function: value })}
                     >
                       <SelectTrigger id="function">
-                        <SelectValue placeholder="Select function" />
+                        <SelectValue placeholder={t('deptDrawer.selectFunction')} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="Operations">Operations</SelectItem>
-                        <SelectItem value="Sales">Sales</SelectItem>
-                        <SelectItem value="Marketing">Marketing</SelectItem>
-                        <SelectItem value="HR">HR</SelectItem>
-                        <SelectItem value="Finance">Finance</SelectItem>
-                        <SelectItem value="IT">IT</SelectItem>
-                        <SelectItem value="Support">Support</SelectItem>
+                        <SelectItem value="Operations">{t('deptDrawer.functionOperations')}</SelectItem>
+                        <SelectItem value="Sales">{t('deptDrawer.functionSales')}</SelectItem>
+                        <SelectItem value="Marketing">{t('deptDrawer.functionMarketing')}</SelectItem>
+                        <SelectItem value="HR">{t('deptDrawer.functionHR')}</SelectItem>
+                        <SelectItem value="Finance">{t('deptDrawer.functionFinance')}</SelectItem>
+                        <SelectItem value="IT">{t('deptDrawer.functionIT')}</SelectItem>
+                        <SelectItem value="Support">{t('deptDrawer.functionSupport')}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="description">Description</Label>
+                  <Label htmlFor="description">{t('deptDrawer.description')}</Label>
                   <Textarea
                     id="description"
                     value={formData.description || ''}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    placeholder="Department description and responsibilities"
+                    placeholder={t('deptDrawer.descriptionPlaceholder')}
                     rows={3}
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="status">Status</Label>
+                  <Label htmlFor="status">{t('deptDrawer.status')}</Label>
                   <Select
                     value={formData.status || 'Active'}
                     onValueChange={(value: any) => setFormData({ ...formData, status: value })}
                   >
                     <SelectTrigger id="status">
-                      <SelectValue placeholder="Select status" />
+                      <SelectValue placeholder={t('deptDrawer.selectStatus')} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Active">Active</SelectItem>
-                      <SelectItem value="Inactive">Inactive</SelectItem>
+                      <SelectItem value="Active">{t('status.active')}</SelectItem>
+                      <SelectItem value="Inactive">{t('status.inactive')}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -206,12 +208,12 @@ export function DepartmentDrawer({
                 {department && (
                   <div className="space-y-3">
                     <div className="text-sm">
-                      <p className="text-neutral-600">Created by</p>
+                      <p className="text-neutral-600">{t('deptDrawer.createdBy')}</p>
                       <p className="text-neutral-900">{department.createdBy}</p>
                       <p className="text-xs text-neutral-500">{department.createdOn}</p>
                     </div>
                     <div className="text-sm">
-                      <p className="text-neutral-600">Last modified by</p>
+                      <p className="text-neutral-600">{t('deptDrawer.lastModifiedBy')}</p>
                       <p className="text-neutral-900">{department.lastModifiedBy}</p>
                       <p className="text-xs text-neutral-500">{department.lastModifiedOn}</p>
                     </div>
@@ -224,10 +226,10 @@ export function DepartmentDrawer({
 
         <div className="border-t px-6 py-4 bg-gradient-to-r from-blue-50 to-cyan-50 flex items-center justify-between">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t('deptDrawer.cancel')}
           </Button>
           <Button onClick={handleSave} className="bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700">
-            Save
+            {t('deptDrawer.save')}
           </Button>
         </div>
       </SheetContent>

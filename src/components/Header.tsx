@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Building2, Bell, Settings, User, Shield, Check, AlertCircle, Info, Clock, Palette, Globe, Lock, Users as UsersIcon, X } from 'lucide-react';
+import { Building2, Bell, User, Shield, Check, AlertCircle, Info, Clock, X, Languages } from 'lucide-react';
 import { Button } from './ui/button';
 import {
   DropdownMenu,
@@ -10,49 +10,45 @@ import {
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
 import { Badge } from './ui/badge';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from './ui/sheet';
 import { ScrollArea } from './ui/scroll-area';
-import { Switch } from './ui/switch';
-import { Label } from './ui/label';
-import { Separator } from './ui/separator';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
+import { useLanguage, LANGUAGE_CONFIGS } from '../contexts/LanguageContext';
 
 export function Header() {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const { language, setLanguage, t, languageConfig } = useLanguage();
 
   const notifications = [
     {
       id: 1,
       type: 'success',
-      title: 'Organization Updated',
-      message: 'MOBILISE APP LAB LIMITED details updated successfully',
-      time: '5 minutes ago',
+      title: t('notification.orgUpdated'),
+      message: t('notification.orgUpdatedMsg'),
+      time: t('notification.timeAgo.minutes').replace('{count}', '5'),
       read: false,
     },
     {
       id: 2,
       type: 'warning',
-      title: 'Approval Pending',
-      message: 'Cost Center "Marketing Operations" awaits your approval',
-      time: '1 hour ago',
+      title: t('notification.approvalPending'),
+      message: t('notification.approvalPendingMsg'),
+      time: t('notification.timeAgo.hour'),
       read: false,
     },
     {
       id: 3,
       type: 'info',
-      title: 'Bulk Import Completed',
-      message: '15 locations imported successfully',
-      time: '3 hours ago',
+      title: t('notification.bulkImportCompleted'),
+      message: t('notification.bulkImportCompletedMsg'),
+      time: t('notification.timeAgo.hours').replace('{count}', '3'),
       read: true,
     },
     {
       id: 4,
       type: 'info',
-      title: 'System Update',
-      message: 'New security features enabled',
-      time: '1 day ago',
+      title: t('notification.systemUpdate'),
+      message: t('notification.systemUpdateMsg'),
+      time: t('notification.timeAgo.day'),
       read: true,
     },
   ];
@@ -72,6 +68,14 @@ export function Header() {
 
   const unreadCount = notifications.filter(n => !n.read).length;
 
+  const languages = [
+    { code: 'en', name: 'English', flag: '🇬🇧' },
+    { code: 'fr', name: 'Français', flag: '🇫🇷' },
+    { code: 'es', name: 'Español', flag: '🇪🇸' },
+    { code: 'he', name: 'עברית', flag: '🇮🇱', rtl: true },
+    { code: 'ar', name: 'العربية', flag: '🇸🇦', rtl: true },
+  ];
+
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-white shadow-sm">
       <div className="flex h-16 items-center justify-between px-6">
@@ -80,12 +84,12 @@ export function Header() {
             <Building2 className="h-6 w-6 text-blue-600" />
           </div>
           <div>
-            <h1 className="text-neutral-900">MOBILISE APP LAB LIMITED</h1>
-            <p className="text-xs text-neutral-600">Organization Master Management</p>
+            <h1 className="text-neutral-900">{t('header.company')}</h1>
+            <p className="text-xs text-neutral-600">{t('header.subtitle')}</p>
           </div>
           <Badge variant="outline" className="ml-2 border-neutral-300 bg-neutral-50">
             <Shield className="mr-1 h-3 w-3" />
-            PRODUCTION
+            {t('header.production')}
           </Badge>
         </div>
 
@@ -107,10 +111,13 @@ export function Header() {
                   <div>
                     <h3 className="text-neutral-900 flex items-center gap-2">
                       <Bell className="h-4 w-4 text-blue-600" />
-                      Notifications
+                      {t('header.notifications')}
                     </h3>
                     <p className="text-xs text-neutral-600 mt-0.5">
-                      You have {unreadCount} unread notification{unreadCount !== 1 ? 's' : ''}
+                      {unreadCount === 1 
+                        ? t('header.unread').replace('{count}', String(unreadCount))
+                        : t('header.unread_plural').replace('{count}', String(unreadCount))
+                      }
                     </p>
                   </div>
                   <Button variant="ghost" size="icon" onClick={() => setNotificationsOpen(false)}>
@@ -148,15 +155,36 @@ export function Header() {
               
               <div className="border-t p-2">
                 <Button variant="ghost" className="w-full text-xs" size="sm">
-                  View all notifications
+                  {t('header.viewAll')}
                 </Button>
               </div>
             </PopoverContent>
           </Popover>
           
-          <Button variant="ghost" size="icon" onClick={() => setSettingsOpen(true)} className="hover:bg-neutral-100">
-            <Settings className="h-5 w-5" />
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="hover:bg-neutral-100">
+                <Languages className="h-5 w-5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuLabel>{t('header.selectLanguage')}</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {languages.map((lang) => (
+                <DropdownMenuItem
+                  key={lang.code}
+                  onClick={() => setLanguage(lang.code as any)}
+                  className={language === lang.code ? 'bg-blue-50' : ''}
+                >
+                  <span className="mr-2">{lang.flag}</span>
+                  <span className={lang.rtl ? 'font-arabic' : ''}>{lang.name}</span>
+                  {language === lang.code && (
+                    <Check className="ml-auto h-4 w-4 text-blue-600" />
+                  )}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -168,184 +196,19 @@ export function Header() {
               <DropdownMenuLabel>
                 <div>
                   <p>John Smith</p>
-                  <p className="text-xs text-neutral-600">Org Admin</p>
+                  <p className="text-xs text-neutral-600">{t('header.orgAdmin')}</p>
                 </div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>Profile</DropdownMenuItem>
-              <DropdownMenuItem>Security Settings</DropdownMenuItem>
-              <DropdownMenuItem>Role Permissions</DropdownMenuItem>
+              <DropdownMenuItem>{t('header.profile')}</DropdownMenuItem>
+              <DropdownMenuItem>{t('header.securitySettings')}</DropdownMenuItem>
+              <DropdownMenuItem>{t('header.rolePermissions')}</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem className="text-red-600">Sign Out</DropdownMenuItem>
+              <DropdownMenuItem className="text-red-600">{t('header.signOut')}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
       </div>
-
-      {/* Settings Drawer */}
-      <Sheet open={settingsOpen} onOpenChange={setSettingsOpen}>
-        <SheetContent className="w-[80vw] sm:w-[540px]">
-          <SheetHeader>
-            <SheetTitle className="flex items-center gap-2">
-              <Settings className="h-5 w-5" />
-              Settings
-            </SheetTitle>
-            <SheetDescription>
-              Manage your application preferences
-            </SheetDescription>
-          </SheetHeader>
-          
-          <ScrollArea className="h-[calc(100vh-140px)] mt-6">
-            <div className="space-y-6 pr-4">
-              {/* Appearance */}
-              <div>
-                <div className="flex items-center gap-2 mb-3">
-                  <Palette className="h-4 w-4 text-neutral-600" />
-                  <h3 className="text-neutral-900">Appearance</h3>
-                </div>
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="theme">Theme</Label>
-                    <Select defaultValue="light">
-                      <SelectTrigger id="theme" className="w-32">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="light">Light</SelectItem>
-                        <SelectItem value="dark">Dark</SelectItem>
-                        <SelectItem value="system">System</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="compact">Compact Mode</Label>
-                    <Switch id="compact" />
-                  </div>
-                </div>
-              </div>
-
-              <Separator />
-
-              {/* Notifications */}
-              <div>
-                <div className="flex items-center gap-2 mb-3">
-                  <Bell className="h-4 w-4 text-neutral-600" />
-                  <h3 className="text-neutral-900">Notifications</h3>
-                </div>
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="email-notif">Email Notifications</Label>
-                    <Switch id="email-notif" defaultChecked />
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="approval-notif">Approval Alerts</Label>
-                    <Switch id="approval-notif" defaultChecked />
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="system-notif">System Updates</Label>
-                    <Switch id="system-notif" />
-                  </div>
-                </div>
-              </div>
-
-              <Separator />
-
-              {/* Regional */}
-              <div>
-                <div className="flex items-center gap-2 mb-3">
-                  <Globe className="h-4 w-4 text-neutral-600" />
-                  <h3 className="text-neutral-900">Regional Settings</h3>
-                </div>
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="language">Language</Label>
-                    <Select defaultValue="en">
-                      <SelectTrigger id="language" className="w-32">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="en">English</SelectItem>
-                        <SelectItem value="fr">French</SelectItem>
-                        <SelectItem value="de">German</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="timezone">Timezone</Label>
-                    <Select defaultValue="utc">
-                      <SelectTrigger id="timezone" className="w-32">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="utc">UTC</SelectItem>
-                        <SelectItem value="gmt">GMT</SelectItem>
-                        <SelectItem value="est">EST</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="currency">Currency</Label>
-                    <Select defaultValue="gbp">
-                      <SelectTrigger id="currency" className="w-32">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="gbp">GBP</SelectItem>
-                        <SelectItem value="usd">USD</SelectItem>
-                        <SelectItem value="eur">EUR</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-              </div>
-
-              <Separator />
-
-              {/* Security */}
-              <div>
-                <div className="flex items-center gap-2 mb-3">
-                  <Lock className="h-4 w-4 text-neutral-600" />
-                  <h3 className="text-neutral-900">Security</h3>
-                </div>
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="2fa">Two-Factor Auth</Label>
-                    <Switch id="2fa" defaultChecked />
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="session-timeout">Auto Logout</Label>
-                    <Switch id="session-timeout" defaultChecked />
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="audit">Audit Logging</Label>
-                    <Switch id="audit" defaultChecked />
-                  </div>
-                </div>
-              </div>
-
-              <Separator />
-
-              {/* Access Control */}
-              <div>
-                <div className="flex items-center gap-2 mb-3">
-                  <UsersIcon className="h-4 w-4 text-neutral-600" />
-                  <h3 className="text-neutral-900">Access Control</h3>
-                </div>
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="maker-checker">Maker-Checker</Label>
-                    <Switch id="maker-checker" defaultChecked />
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="role-based">Role-Based Access</Label>
-                    <Switch id="role-based" defaultChecked />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </ScrollArea>
-        </SheetContent>
-      </Sheet>
     </header>
   );
 }

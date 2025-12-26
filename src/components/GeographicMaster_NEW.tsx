@@ -19,7 +19,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '
 import { Label } from './ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { ScrollArea } from './ui/scroll-area';
-import { getStatusVariant, exportToJSON, filterBySearch } from '../lib/utils';
+import { getStatusVariant, exportToJSON, filterBySearch, getStatusTranslationKey } from '../lib/utils';
 import { toast } from 'sonner@2.0.3';
 import { Checkbox } from './ui/checkbox';
 import { sanitizeInput, isValidCode, validateFormData } from '../lib/securityUtils';
@@ -29,6 +29,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
+import { useLanguage } from '../contexts/LanguageContext';
 
 type GeographicView = 'countries' | 'states' | 'cities';
 
@@ -57,6 +58,7 @@ interface CityDrawerProps {
 }
 
 function CountryDrawer({ open, onOpenChange, country, onSave }: CountryDrawerProps) {
+  const { t, dir } = useLanguage();
   const [formData, setFormData] = useState<Partial<Country>>(country || {});
   
   // Update formData when country prop changes (fix for edit mode)
@@ -90,7 +92,7 @@ function CountryDrawer({ open, onOpenChange, country, onSave }: CountryDrawerPro
 
     // Validate code format
     if (formData.countryCode && !isValidCode(formData.countryCode)) {
-      toast.error('Country code must be alphanumeric (2-20 characters)');
+      toast.error(t('toast.codeInvalid'));
       return;
     }
 
@@ -107,7 +109,7 @@ function CountryDrawer({ open, onOpenChange, country, onSave }: CountryDrawerPro
     };
 
     onSave(sanitizedData as Country);
-    toast.success(`Country ${country ? 'updated' : 'created'} successfully`);
+    toast.success(t(country ? 'toast.countryUpdated' : 'toast.countryCreated'));
     onOpenChange(false);
   };
 
@@ -117,10 +119,10 @@ function CountryDrawer({ open, onOpenChange, country, onSave }: CountryDrawerPro
         <SheetHeader className="px-6 py-4 border-b bg-gradient-to-r from-blue-50 to-indigo-50">
           <SheetTitle className="flex items-center gap-2">
             <Globe className="h-5 w-5 text-blue-600" />
-            {country ? 'Edit' : 'New'} Country
+            {country ? t('geo.editCountry') : t('geo.newCountry')}
           </SheetTitle>
           <SheetDescription>
-            {country ? 'Update country information and regional settings' : 'Add a new country to the geographic master'}
+            {country ? t('geo.editCountryDescription') : t('geo.addCountryDescription')}
           </SheetDescription>
         </SheetHeader>
 
@@ -129,11 +131,11 @@ function CountryDrawer({ open, onOpenChange, country, onSave }: CountryDrawerPro
             <TabsList>
               <TabsTrigger value="details">
                 <Info className="h-4 w-4 mr-2" />
-                Details
+                {t('geo.tabDetails')}
               </TabsTrigger>
               <TabsTrigger value="activity">
                 <Clock className="h-4 w-4 mr-2" />
-                Activity Log
+                {t('geo.tabActivity')}
               </TabsTrigger>
             </TabsList>
           </div>
@@ -143,21 +145,21 @@ function CountryDrawer({ open, onOpenChange, country, onSave }: CountryDrawerPro
               <TabsContent value="details" className="mt-0 space-y-4">
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="countryName">Country Name *</Label>
+                    <Label htmlFor="countryName">{t('geo.label.countryNameRequired')}</Label>
                     <Input
                       id="countryName"
                       value={formData.countryName || ''}
                       onChange={(e) => setFormData({ ...formData, countryName: e.target.value })}
-                      placeholder="United Kingdom"
+                      placeholder={t('geo.placeholder.countryName')}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="countryCode">Country Code</Label>
+                    <Label htmlFor="countryCode">{t('geo.label.countryCode')}</Label>
                     <Input
                       id="countryCode"
                       value={formData.countryCode || ''}
                       onChange={(e) => setFormData({ ...formData, countryCode: e.target.value.toUpperCase() })}
-                      placeholder="GB"
+                      placeholder={t('geo.placeholder.countryCode')}
                       maxLength={20}
                     />
                   </div>
@@ -165,22 +167,22 @@ function CountryDrawer({ open, onOpenChange, country, onSave }: CountryDrawerPro
 
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="isoAlpha2">ISO Alpha-2</Label>
+                    <Label htmlFor="isoAlpha2">{t('geo.label.isoAlpha2')}</Label>
                     <Input
                       id="isoAlpha2"
                       value={formData.isoAlpha2 || ''}
                       onChange={(e) => setFormData({ ...formData, isoAlpha2: e.target.value.toUpperCase() })}
-                      placeholder="GB"
+                      placeholder={t('geo.placeholder.isoAlpha2')}
                       maxLength={2}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="isoAlpha3">ISO Alpha-3</Label>
+                    <Label htmlFor="isoAlpha3">{t('geo.label.isoAlpha3')}</Label>
                     <Input
                       id="isoAlpha3"
                       value={formData.isoAlpha3 || ''}
                       onChange={(e) => setFormData({ ...formData, isoAlpha3: e.target.value.toUpperCase() })}
-                      placeholder="GBR"
+                      placeholder={t('geo.placeholder.isoAlpha3')}
                       maxLength={3}
                     />
                   </div>
@@ -188,78 +190,78 @@ function CountryDrawer({ open, onOpenChange, country, onSave }: CountryDrawerPro
 
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="currency">Currency</Label>
+                    <Label htmlFor="currency">{t('geo.label.currency')}</Label>
                     <Select
                       value={formData.currency || ''}
                       onValueChange={(value) => setFormData({ ...formData, currency: value })}
                     >
                       <SelectTrigger id="currency">
-                        <SelectValue placeholder="Select currency" />
+                        <SelectValue placeholder={t('geo.placeholder.selectCurrency')} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="GBP">GBP - British Pound</SelectItem>
-                        <SelectItem value="USD">USD - US Dollar</SelectItem>
-                        <SelectItem value="EUR">EUR - Euro</SelectItem>
-                        <SelectItem value="INR">INR - Indian Rupee</SelectItem>
-                        <SelectItem value="JPY">JPY - Japanese Yen</SelectItem>
-                        <SelectItem value="CNY">CNY - Chinese Yuan</SelectItem>
+                        <SelectItem value="GBP">{t('geo.currency.gbp')}</SelectItem>
+                        <SelectItem value="USD">{t('geo.currency.usd')}</SelectItem>
+                        <SelectItem value="EUR">{t('geo.currency.eur')}</SelectItem>
+                        <SelectItem value="INR">{t('geo.currency.inr')}</SelectItem>
+                        <SelectItem value="JPY">{t('geo.currency.jpy')}</SelectItem>
+                        <SelectItem value="CNY">{t('geo.currency.cny')}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="timezone">Timezone</Label>
+                    <Label htmlFor="timezone">{t('geo.label.timezone')}</Label>
                     <Input
                       id="timezone"
                       value={formData.timezone || ''}
                       onChange={(e) => setFormData({ ...formData, timezone: e.target.value })}
-                      placeholder="Europe/London"
+                      placeholder={t('geo.placeholder.timezone')}
                     />
                   </div>
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="taxType">Tax Identifier Type</Label>
+                    <Label htmlFor="taxType">{t('geo.label.taxIdentifierType')}</Label>
                     <Input
                       id="taxType"
                       value={formData.taxIdentifierType || ''}
                       onChange={(e) => setFormData({ ...formData, taxIdentifierType: e.target.value })}
-                      placeholder="VAT, GST, EIN, etc."
+                      placeholder={t('geo.placeholder.taxType')}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="language">Default Language</Label>
+                    <Label htmlFor="language">{t('geo.label.defaultLanguage')}</Label>
                     <Input
                       id="language"
                       value={formData.defaultLanguage || ''}
                       onChange={(e) => setFormData({ ...formData, defaultLanguage: e.target.value })}
-                      placeholder="English"
+                      placeholder={t('geo.placeholder.language')}
                     />
                   </div>
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="region">Region</Label>
+                    <Label htmlFor="region">{t('geo.label.region')}</Label>
                     <Input
                       id="region"
                       value={formData.region || ''}
                       onChange={(e) => setFormData({ ...formData, region: e.target.value })}
-                      placeholder="Europe, Asia, Americas"
+                      placeholder={t('geo.placeholder.region')}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="status">Status</Label>
+                    <Label htmlFor="status">{t('geo.label.status')}</Label>
                     <Select
                       value={formData.status || 'Active'}
                       onValueChange={(value: any) => setFormData({ ...formData, status: value })}
                     >
                       <SelectTrigger id="status">
-                        <SelectValue placeholder="Select status" />
+                        <SelectValue placeholder={t('geo.placeholder.selectStatus')} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="Active">Active</SelectItem>
-                        <SelectItem value="Inactive">Inactive</SelectItem>
+                        <SelectItem value="Active">{t('status.active')}</SelectItem>
+                        <SelectItem value="Inactive">{t('status.inactive')}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -270,13 +272,13 @@ function CountryDrawer({ open, onOpenChange, country, onSave }: CountryDrawerPro
                 {country && (
                   <div className="space-y-3">
                     <div className="text-sm">
-                      <p className="text-neutral-600">Created by</p>
-                      <p className="text-neutral-900">{country.createdBy || 'System'}</p>
+                      <p className="text-neutral-600">{t('geo.activity.createdBy')}</p>
+                      <p className="text-neutral-900">{country.createdBy || t('geo.activity.system')}</p>
                       <p className="text-xs text-neutral-500">{country.createdOn || new Date().toISOString()}</p>
                     </div>
                     <div className="text-sm">
-                      <p className="text-neutral-600">Last modified by</p>
-                      <p className="text-neutral-900">{country.lastModifiedBy || 'System'}</p>
+                      <p className="text-neutral-600">{t('geo.activity.lastModifiedBy')}</p>
+                      <p className="text-neutral-900">{country.lastModifiedBy || t('geo.activity.system')}</p>
                       <p className="text-xs text-neutral-500">{country.lastModifiedOn || new Date().toISOString()}</p>
                     </div>
                   </div>
@@ -288,10 +290,10 @@ function CountryDrawer({ open, onOpenChange, country, onSave }: CountryDrawerPro
 
         <div className="border-t px-6 py-4 bg-gradient-to-r from-blue-50 to-indigo-50 flex items-center justify-between">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t('geo.action.cancel')}
           </Button>
           <Button onClick={handleSave} className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700">
-            Save
+            {t('geo.action.save')}
           </Button>
         </div>
       </SheetContent>
@@ -300,6 +302,7 @@ function CountryDrawer({ open, onOpenChange, country, onSave }: CountryDrawerPro
 }
 
 function StateDrawer({ open, onOpenChange, state, onSave, countries }: StateDrawerProps) {
+  const { t, dir } = useLanguage();
   const [formData, setFormData] = useState<Partial<State>>(state || {});
   
   // Update formData when state prop changes (fix for edit mode)
@@ -330,7 +333,7 @@ function StateDrawer({ open, onOpenChange, state, onSave, countries }: StateDraw
 
     // Validate code format
     if (formData.stateCode && !isValidCode(formData.stateCode)) {
-      toast.error('State code must be alphanumeric (2-20 characters)');
+      toast.error(t('toast.codeInvalid'));
       return;
     }
 
@@ -346,7 +349,7 @@ function StateDrawer({ open, onOpenChange, state, onSave, countries }: StateDraw
     };
 
     onSave(sanitizedData as State);
-    toast.success(`State ${state ? 'updated' : 'created'} successfully`);
+    toast.success(t(state ? 'toast.stateUpdated' : 'toast.stateCreated'));
     onOpenChange(false);
   };
 
@@ -356,10 +359,10 @@ function StateDrawer({ open, onOpenChange, state, onSave, countries }: StateDraw
         <SheetHeader className="px-6 py-4 border-b bg-gradient-to-r from-green-50 to-emerald-50">
           <SheetTitle className="flex items-center gap-2">
             <Map className="h-5 w-5 text-green-600" />
-            {state ? 'Edit' : 'New'} State / Province
+            {state ? t('geo.editState') : t('geo.newState')}
           </SheetTitle>
           <SheetDescription>
-            {state ? 'Update state/province details and regional settings' : 'Add a new state or province'}
+            {state ? t('geo.editStateDescription') : t('geo.addStateDescription')}
           </SheetDescription>
         </SheetHeader>
 
@@ -368,11 +371,11 @@ function StateDrawer({ open, onOpenChange, state, onSave, countries }: StateDraw
             <TabsList>
               <TabsTrigger value="details">
                 <Info className="h-4 w-4 mr-2" />
-                Details
+                {t('geo.tabDetails')}
               </TabsTrigger>
               <TabsTrigger value="activity">
                 <Clock className="h-4 w-4 mr-2" />
-                Activity Log
+                {t('geo.tabActivity')}
               </TabsTrigger>
             </TabsList>
           </div>
@@ -382,21 +385,21 @@ function StateDrawer({ open, onOpenChange, state, onSave, countries }: StateDraw
               <TabsContent value="details" className="mt-0 space-y-4">
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="stateName">State Name *</Label>
+                    <Label htmlFor="stateName">{t('geo.label.stateNameRequired')}</Label>
                     <Input
                       id="stateName"
                       value={formData.stateName || ''}
                       onChange={(e) => setFormData({ ...formData, stateName: e.target.value })}
-                      placeholder="California"
+                      placeholder={t('geo.placeholder.stateName')}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="stateCode">State Code</Label>
+                    <Label htmlFor="stateCode">{t('geo.label.stateCode')}</Label>
                     <Input
                       id="stateCode"
                       value={formData.stateCode || ''}
                       onChange={(e) => setFormData({ ...formData, stateCode: e.target.value.toUpperCase() })}
-                      placeholder="CA"
+                      placeholder={t('geo.placeholder.stateCode')}
                       maxLength={20}
                     />
                   </div>
@@ -404,13 +407,13 @@ function StateDrawer({ open, onOpenChange, state, onSave, countries }: StateDraw
 
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="country">Country *</Label>
+                    <Label htmlFor="country">{t('geo.label.countryRequired')}</Label>
                     <Select
                       value={formData.countryId || ''}
                       onValueChange={(value) => setFormData({ ...formData, countryId: value })}
                     >
                       <SelectTrigger id="country">
-                        <SelectValue placeholder="Select country" />
+                        <SelectValue placeholder={t('geo.placeholder.selectCountry')} />
                       </SelectTrigger>
                       <SelectContent>
                         {countries.map((country) => (
@@ -422,49 +425,49 @@ function StateDrawer({ open, onOpenChange, state, onSave, countries }: StateDraw
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="region">Region</Label>
+                    <Label htmlFor="region">{t('geo.label.region')}</Label>
                     <Input
                       id="region"
                       value={formData.region || ''}
                       onChange={(e) => setFormData({ ...formData, region: e.target.value })}
-                      placeholder="West Coast, Midwest"
+                      placeholder={t('geo.placeholder.regionState')}
                     />
                   </div>
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="taxCode">Tax Code</Label>
+                    <Label htmlFor="taxCode">{t('geo.label.taxCode')}</Label>
                     <Input
                       id="taxCode"
                       value={formData.taxCode || ''}
                       onChange={(e) => setFormData({ ...formData, taxCode: e.target.value.toUpperCase() })}
-                      placeholder="ST-001"
+                      placeholder={t('geo.placeholder.taxCode')}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="zoneId">Zone ID</Label>
+                    <Label htmlFor="zoneId">{t('geo.label.zoneId')}</Label>
                     <Input
                       id="zoneId"
                       value={formData.zoneId || ''}
                       onChange={(e) => setFormData({ ...formData, zoneId: e.target.value.toUpperCase() })}
-                      placeholder="ZONE-1"
+                      placeholder={t('geo.placeholder.zoneId')}
                     />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="status">Status</Label>
+                  <Label htmlFor="status">{t('geo.label.status')}</Label>
                   <Select
                     value={formData.status || 'Active'}
                     onValueChange={(value: any) => setFormData({ ...formData, status: value })}
                   >
                     <SelectTrigger id="status">
-                      <SelectValue placeholder="Select status" />
+                      <SelectValue placeholder={t('geo.placeholder.selectStatus')} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Active">Active</SelectItem>
-                      <SelectItem value="Inactive">Inactive</SelectItem>
+                      <SelectItem value="Active">{t('status.active')}</SelectItem>
+                      <SelectItem value="Inactive">{t('status.inactive')}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -474,13 +477,13 @@ function StateDrawer({ open, onOpenChange, state, onSave, countries }: StateDraw
                 {state && (
                   <div className="space-y-3">
                     <div className="text-sm">
-                      <p className="text-neutral-600">Created by</p>
-                      <p className="text-neutral-900">{state.createdBy || 'System'}</p>
+                      <p className="text-neutral-600">{t('geo.activity.createdBy')}</p>
+                      <p className="text-neutral-900">{state.createdBy || t('geo.activity.system')}</p>
                       <p className="text-xs text-neutral-500">{state.createdOn || new Date().toISOString()}</p>
                     </div>
                     <div className="text-sm">
-                      <p className="text-neutral-600">Last modified by</p>
-                      <p className="text-neutral-900">{state.lastModifiedBy || 'System'}</p>
+                      <p className="text-neutral-600">{t('geo.activity.lastModifiedBy')}</p>
+                      <p className="text-neutral-900">{state.lastModifiedBy || t('geo.activity.system')}</p>
                       <p className="text-xs text-neutral-500">{state.lastModifiedOn || new Date().toISOString()}</p>
                     </div>
                   </div>
@@ -492,10 +495,10 @@ function StateDrawer({ open, onOpenChange, state, onSave, countries }: StateDraw
 
         <div className="border-t px-6 py-4 bg-gradient-to-r from-green-50 to-emerald-50 flex items-center justify-between">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t('geo.action.cancel')}
           </Button>
           <Button onClick={handleSave} className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700">
-            Save
+            {t('geo.action.save')}
           </Button>
         </div>
       </SheetContent>
@@ -504,6 +507,7 @@ function StateDrawer({ open, onOpenChange, state, onSave, countries }: StateDraw
 }
 
 function CityDrawer({ open, onOpenChange, city, onSave, countries, states }: CityDrawerProps) {
+  const { t, dir } = useLanguage();
   const [formData, setFormData] = useState<Partial<City>>(city || {});
   
   // Update formData when city prop changes (fix for edit mode)
@@ -534,7 +538,7 @@ function CityDrawer({ open, onOpenChange, city, onSave, countries, states }: Cit
 
     // Validate code format
     if (formData.cityCode && !isValidCode(formData.cityCode)) {
-      toast.error('City code must be alphanumeric (2-20 characters)');
+      toast.error(t('toast.codeInvalid'));
       return;
     }
 
@@ -549,7 +553,7 @@ function CityDrawer({ open, onOpenChange, city, onSave, countries, states }: Cit
     };
 
     onSave(sanitizedData as City);
-    toast.success(`City ${city ? 'updated' : 'created'} successfully`);
+    toast.success(t(city ? 'toast.cityUpdated' : 'toast.cityCreated'));
     onOpenChange(false);
   };
 
@@ -559,10 +563,10 @@ function CityDrawer({ open, onOpenChange, city, onSave, countries, states }: Cit
         <SheetHeader className="px-6 py-4 border-b bg-gradient-to-r from-purple-50 to-pink-50">
           <SheetTitle className="flex items-center gap-2">
             <MapPin className="h-5 w-5 text-purple-600" />
-            {city ? 'Edit' : 'New'} City
+            {city ? t('geo.editCity') : t('geo.newCity')}
           </SheetTitle>
           <SheetDescription>
-            {city ? 'Update city details and location information' : 'Add a new city to the geographic master'}
+            {city ? t('geo.editCityDescription') : t('geo.addCityDescription')}
           </SheetDescription>
         </SheetHeader>
 
@@ -571,11 +575,11 @@ function CityDrawer({ open, onOpenChange, city, onSave, countries, states }: Cit
             <TabsList>
               <TabsTrigger value="details">
                 <Info className="h-4 w-4 mr-2" />
-                Details
+                {t('geo.tabDetails')}
               </TabsTrigger>
               <TabsTrigger value="activity">
                 <Clock className="h-4 w-4 mr-2" />
-                Activity Log
+                {t('geo.tabActivity')}
               </TabsTrigger>
             </TabsList>
           </div>
@@ -585,21 +589,21 @@ function CityDrawer({ open, onOpenChange, city, onSave, countries, states }: Cit
               <TabsContent value="details" className="mt-0 space-y-4">
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="cityName">City Name *</Label>
+                    <Label htmlFor="cityName">{t('geo.label.cityNameRequired')}</Label>
                     <Input
                       id="cityName"
                       value={formData.cityName || ''}
                       onChange={(e) => setFormData({ ...formData, cityName: e.target.value })}
-                      placeholder="Los Angeles"
+                      placeholder={t('geo.placeholder.cityName')}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="cityCode">City Code</Label>
+                    <Label htmlFor="cityCode">{t('geo.label.cityCode')}</Label>
                     <Input
                       id="cityCode"
                       value={formData.cityCode || ''}
                       onChange={(e) => setFormData({ ...formData, cityCode: e.target.value.toUpperCase() })}
-                      placeholder="LA"
+                      placeholder={t('geo.placeholder.cityCode')}
                       maxLength={20}
                     />
                   </div>
@@ -607,13 +611,13 @@ function CityDrawer({ open, onOpenChange, city, onSave, countries, states }: Cit
 
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="cityCountry">Country *</Label>
+                    <Label htmlFor="cityCountry">{t('geo.label.countryRequired')}</Label>
                     <Select
                       value={formData.countryId || ''}
                       onValueChange={(value) => setFormData({ ...formData, countryId: value })}
                     >
                       <SelectTrigger id="cityCountry">
-                        <SelectValue placeholder="Select country" />
+                        <SelectValue placeholder={t('geo.placeholder.selectCountry')} />
                       </SelectTrigger>
                       <SelectContent>
                         {countries.map((country) => (
@@ -625,13 +629,13 @@ function CityDrawer({ open, onOpenChange, city, onSave, countries, states }: Cit
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="cityState">State / Province *</Label>
+                    <Label htmlFor="cityState">{t('geo.label.stateRequired')}</Label>
                     <Select
                       value={formData.stateId || ''}
                       onValueChange={(value) => setFormData({ ...formData, stateId: value })}
                     >
                       <SelectTrigger id="cityState">
-                        <SelectValue placeholder="Select state" />
+                        <SelectValue placeholder={t('geo.placeholder.selectState')} />
                       </SelectTrigger>
                       <SelectContent>
                         {states.filter(s => !formData.countryId || s.countryId === formData.countryId).map((state) => (
@@ -646,37 +650,37 @@ function CityDrawer({ open, onOpenChange, city, onSave, countries, states }: Cit
 
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="postalCode">Postal Code</Label>
+                    <Label htmlFor="postalCode">{t('geo.label.postalCode')}</Label>
                     <Input
                       id="postalCode"
                       value={formData.postalCode || ''}
                       onChange={(e) => setFormData({ ...formData, postalCode: e.target.value.toUpperCase() })}
-                      placeholder="90001"
+                      placeholder={t('geo.placeholder.postalCode')}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="cityTimezone">Timezone</Label>
+                    <Label htmlFor="cityTimezone">{t('geo.label.timezone')}</Label>
                     <Input
                       id="cityTimezone"
                       value={formData.timezone || ''}
                       onChange={(e) => setFormData({ ...formData, timezone: e.target.value })}
-                      placeholder="America/Los_Angeles"
+                      placeholder={t('geo.placeholder.cityTimezone')}
                     />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="cityStatus">Status</Label>
+                  <Label htmlFor="cityStatus">{t('geo.label.status')}</Label>
                   <Select
                     value={formData.status || 'Active'}
                     onValueChange={(value: any) => setFormData({ ...formData, status: value })}
                   >
                     <SelectTrigger id="cityStatus">
-                      <SelectValue placeholder="Select status" />
+                      <SelectValue placeholder={t('geo.placeholder.selectStatus')} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Active">Active</SelectItem>
-                      <SelectItem value="Inactive">Inactive</SelectItem>
+                      <SelectItem value="Active">{t('status.active')}</SelectItem>
+                      <SelectItem value="Inactive">{t('status.inactive')}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -686,13 +690,13 @@ function CityDrawer({ open, onOpenChange, city, onSave, countries, states }: Cit
                 {city && (
                   <div className="space-y-3">
                     <div className="text-sm">
-                      <p className="text-neutral-600">Created by</p>
-                      <p className="text-neutral-900">{city.createdBy || 'System'}</p>
+                      <p className="text-neutral-600">{t('geo.activity.createdBy')}</p>
+                      <p className="text-neutral-900">{city.createdBy || t('geo.activity.system')}</p>
                       <p className="text-xs text-neutral-500">{city.createdOn || new Date().toISOString()}</p>
                     </div>
                     <div className="text-sm">
-                      <p className="text-neutral-600">Last modified by</p>
-                      <p className="text-neutral-900">{city.lastModifiedBy || 'System'}</p>
+                      <p className="text-neutral-600">{t('geo.activity.lastModifiedBy')}</p>
+                      <p className="text-neutral-900">{city.lastModifiedBy || t('geo.activity.system')}</p>
                       <p className="text-xs text-neutral-500">{city.lastModifiedOn || new Date().toISOString()}</p>
                     </div>
                   </div>
@@ -704,10 +708,10 @@ function CityDrawer({ open, onOpenChange, city, onSave, countries, states }: Cit
 
         <div className="border-t px-6 py-4 bg-gradient-to-r from-purple-50 to-pink-50 flex items-center justify-between">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t('geo.action.cancel')}
           </Button>
           <Button onClick={handleSave} className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700">
-            Save
+            {t('geo.action.save')}
           </Button>
         </div>
       </SheetContent>
@@ -716,6 +720,7 @@ function CityDrawer({ open, onOpenChange, city, onSave, countries, states }: Cit
 }
 
 export function GeographicMaster({ view }: { view: GeographicView }) {
+  const { t, dir } = useLanguage();
   const [searchTerm, setSearchTerm] = useState('');
   const [countries, setCountries] = useState<Country[]>(mockCountries);
   const [states, setStates] = useState<State[]>(mockStates);
@@ -755,13 +760,13 @@ export function GeographicMaster({ view }: { view: GeographicView }) {
   const handleDelete = (id: string) => {
     if (view === 'countries') {
       setCountries(countries.filter(c => c.id !== id));
-      toast.success('Country deleted successfully');
+      toast.success(t('toast.countryDeleted'));
     } else if (view === 'states') {
       setStates(states.filter(s => s.id !== id));
-      toast.success('State deleted successfully');
+      toast.success(t('toast.stateDeleted'));
     } else {
       setCities(cities.filter(c => c.id !== id));
-      toast.success('City deleted successfully');
+      toast.success(t('toast.cityDeleted'));
     }
   };
 
@@ -771,30 +776,30 @@ export function GeographicMaster({ view }: { view: GeographicView }) {
       const exists = countries.find(c => c.id === country.id);
       if (exists) {
         setCountries(countries.map(c => c.id === country.id ? country : c));
-        toast.success('Country updated successfully');
+        toast.success(t('toast.countryUpdated'));
       } else {
         setCountries([...countries, { ...country, id: `C${Date.now()}` }]);
-        toast.success('Country created successfully');
+        toast.success(t('toast.countryCreated'));
       }
     } else if (view === 'states') {
       const state = item as State;
       const exists = states.find(s => s.id === state.id);
       if (exists) {
         setStates(states.map(s => s.id === state.id ? state : s));
-        toast.success('State updated successfully');
+        toast.success(t('toast.stateUpdated'));
       } else {
         setStates([...states, { ...state, id: `S${Date.now()}` }]);
-        toast.success('State created successfully');
+        toast.success(t('toast.stateCreated'));
       }
     } else {
       const city = item as City;
       const exists = cities.find(c => c.id === city.id);
       if (exists) {
         setCities(cities.map(c => c.id === city.id ? city : c));
-        toast.success('City updated successfully');
+        toast.success(t('toast.cityUpdated'));
       } else {
         setCities([...cities, { ...city, id: `CT${Date.now()}` }]);
-        toast.success('City created successfully');
+        toast.success(t('toast.cityCreated'));
       }
     }
   };
@@ -807,11 +812,11 @@ export function GeographicMaster({ view }: { view: GeographicView }) {
     } else {
       exportToJSON(selectedIds.length > 0 ? cities.filter(c => selectedIds.includes(c.id)) : cities, 'cities');
     }
-    toast.success('Export completed successfully');
+    toast.success(t('toast.exportCompleted'));
   };
 
   const handleImport = () => {
-    toast.success('Import initiated - Pending approval (Maker-Checker)');
+    toast.success(t('toast.importInitiated'));
   };
 
   const getIcon = () => {
@@ -821,9 +826,9 @@ export function GeographicMaster({ view }: { view: GeographicView }) {
   };
 
   const getTitle = () => {
-    if (view === 'countries') return 'Countries';
-    if (view === 'states') return 'States / Provinces';
-    return 'Cities';
+    if (view === 'countries') return t('geo.countriesTitle');
+    if (view === 'states') return t('geo.statesTitle');
+    return t('geo.citiesTitle');
   };
 
   return (
@@ -837,22 +842,22 @@ export function GeographicMaster({ view }: { view: GeographicView }) {
             <div>
               <h2 className="text-neutral-900">{getTitle()}</h2>
               <p className="text-sm text-neutral-600">
-                Geographic master data for organizational setup
+                {t('geo.description')}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" onClick={handleImport}>
               <Upload className="mr-2 h-4 w-4" />
-              Import
+              {t('geo.action.import')}
             </Button>
             <Button variant="outline" size="sm" onClick={handleExport}>
               <Download className="mr-2 h-4 w-4" />
-              Export
+              {t('geo.action.export')}
             </Button>
             <Button onClick={handleAddNew} className="bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700">
               <Plus className="mr-2 h-4 w-4" />
-              Add New
+              {t('geo.action.addNew')}
             </Button>
           </div>
         </div>
@@ -861,7 +866,7 @@ export function GeographicMaster({ view }: { view: GeographicView }) {
           <div className="relative flex-1 max-w-md">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
             <Input
-              placeholder={`Search ${getTitle().toLowerCase()}...`}
+              placeholder={t('geo.action.search', { title: getTitle().toLowerCase() })}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-9 bg-white"
@@ -869,7 +874,7 @@ export function GeographicMaster({ view }: { view: GeographicView }) {
           </div>
           {selectedIds.length > 0 && (
             <Badge variant="secondary" className="bg-teal-100 text-teal-800">
-              {selectedIds.length} selected
+              {selectedIds.length} {t('geo.selected')}
             </Badge>
           )}
         </div>
@@ -880,26 +885,26 @@ export function GeographicMaster({ view }: { view: GeographicView }) {
           view === 'countries'
             ? [
                 {
-                  label: 'Total Countries',
+                  label: t('geo.stats.totalCountries'),
                   value: countries.length,
                   icon: Globe,
                   trend: { value: 2, isPositive: true },
                   color: 'blue',
                 },
                 {
-                  label: 'Active',
+                  label: t('geo.stats.active'),
                   value: countries.filter(c => c.status === 'Active').length,
                   icon: CheckCircle,
                   color: 'green',
                 },
                 {
-                  label: 'Inactive',
+                  label: t('geo.stats.inactive'),
                   value: countries.filter(c => c.status === 'Inactive').length,
                   icon: AlertTriangle,
                   color: 'orange',
                 },
                 {
-                  label: 'Regions',
+                  label: t('geo.stats.regions'),
                   value: new Set(countries.map(c => c.region)).size,
                   icon: Activity,
                   color: 'purple',
@@ -908,26 +913,26 @@ export function GeographicMaster({ view }: { view: GeographicView }) {
             : view === 'states'
             ? [
                 {
-                  label: 'Total States',
+                  label: t('geo.stats.totalStates'),
                   value: states.length,
                   icon: Map,
                   trend: { value: 5, isPositive: true },
                   color: 'teal',
                 },
                 {
-                  label: 'Active',
+                  label: t('geo.stats.active'),
                   value: states.filter(s => s.status === 'Active').length,
                   icon: CheckCircle,
                   color: 'green',
                 },
                 {
-                  label: 'Inactive',
+                  label: t('geo.stats.inactive'),
                   value: states.filter(s => s.status === 'Inactive').length,
                   icon: AlertTriangle,
                   color: 'orange',
                 },
                 {
-                  label: 'Countries',
+                  label: t('geo.stats.countries'),
                   value: new Set(states.map(s => s.countryId)).size,
                   icon: Globe,
                   color: 'indigo',
@@ -935,26 +940,26 @@ export function GeographicMaster({ view }: { view: GeographicView }) {
               ]
             : [
                 {
-                  label: 'Total Cities',
+                  label: t('geo.stats.totalCities'),
                   value: cities.length,
                   icon: MapPin,
                   trend: { value: 8, isPositive: true },
                   color: 'pink',
                 },
                 {
-                  label: 'Active',
+                  label: t('geo.stats.active'),
                   value: cities.filter(c => c.status === 'Active').length,
                   icon: CheckCircle,
                   color: 'green',
                 },
                 {
-                  label: 'Inactive',
+                  label: t('geo.stats.inactive'),
                   value: cities.filter(c => c.status === 'Inactive').length,
                   icon: AlertTriangle,
                   color: 'orange',
                 },
                 {
-                  label: 'States',
+                  label: t('geo.stats.states'),
                   value: new Set(cities.map(c => c.stateId)).size,
                   icon: Map,
                   color: 'purple',
@@ -971,14 +976,14 @@ export function GeographicMaster({ view }: { view: GeographicView }) {
                 <TableHead className="w-12">
                   <Checkbox />
                 </TableHead>
-                <TableHead>Country Name</TableHead>
-                <TableHead>Code</TableHead>
-                <TableHead>ISO Alpha-2/3</TableHead>
-                <TableHead>Currency</TableHead>
-                <TableHead>Timezone</TableHead>
-                <TableHead>Tax ID Type</TableHead>
-                <TableHead>Region</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>{t('geo.table.countryName')}</TableHead>
+                <TableHead>{t('geo.table.code')}</TableHead>
+                <TableHead>{t('geo.table.isoAlpha')}</TableHead>
+                <TableHead>{t('geo.table.currency')}</TableHead>
+                <TableHead>{t('geo.table.timezone')}</TableHead>
+                <TableHead>{t('geo.table.taxIdType')}</TableHead>
+                <TableHead>{t('geo.table.region')}</TableHead>
+                <TableHead>{t('geo.table.status')}</TableHead>
                 <TableHead className="w-12"></TableHead>
               </TableRow>
             </TableHeader>
@@ -1001,7 +1006,7 @@ export function GeographicMaster({ view }: { view: GeographicView }) {
                   <TableCell className="text-neutral-600">{country.taxIdentifierType}</TableCell>
                   <TableCell className="text-neutral-600">{country.region || '-'}</TableCell>
                   <TableCell>
-                    <Badge variant={getStatusVariant(country.status)}>{country.status}</Badge>
+                    <Badge variant={getStatusVariant(country.status)}>{t(getStatusTranslationKey(country.status))}</Badge>
                   </TableCell>
                   <TableCell onClick={(e) => e.stopPropagation()}>
                     <DropdownMenu>
@@ -1013,11 +1018,11 @@ export function GeographicMaster({ view }: { view: GeographicView }) {
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem onClick={() => handleEdit(country)}>
                           <Edit className="mr-2 h-4 w-4" />
-                          Edit
+                          {t('geo.action.edit')}
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleDelete(country.id)} className="text-red-600">
                           <Trash2 className="mr-2 h-4 w-4" />
-                          Delete
+                          {t('geo.action.delete')}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -1035,13 +1040,13 @@ export function GeographicMaster({ view }: { view: GeographicView }) {
                 <TableHead className="w-12">
                   <Checkbox />
                 </TableHead>
-                <TableHead>State Name</TableHead>
-                <TableHead>Code</TableHead>
-                <TableHead>Country</TableHead>
-                <TableHead>Region</TableHead>
-                <TableHead>Tax Code</TableHead>
-                <TableHead>Zone ID</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>{t('geo.table.stateName')}</TableHead>
+                <TableHead>{t('geo.table.code')}</TableHead>
+                <TableHead>{t('geo.table.country')}</TableHead>
+                <TableHead>{t('geo.table.region')}</TableHead>
+                <TableHead>{t('geo.table.taxCode')}</TableHead>
+                <TableHead>{t('geo.table.zoneId')}</TableHead>
+                <TableHead>{t('geo.table.status')}</TableHead>
                 <TableHead className="w-12"></TableHead>
               </TableRow>
             </TableHeader>
@@ -1060,7 +1065,7 @@ export function GeographicMaster({ view }: { view: GeographicView }) {
                     <TableCell className="text-neutral-600">{state.taxCode || '-'}</TableCell>
                     <TableCell className="text-neutral-600">{state.zoneId || '-'}</TableCell>
                     <TableCell>
-                      <Badge variant={getStatusVariant(state.status)}>{state.status}</Badge>
+                      <Badge variant={getStatusVariant(state.status)}>{t(getStatusTranslationKey(state.status))}</Badge>
                     </TableCell>
                     <TableCell onClick={(e) => e.stopPropagation()}>
                       <DropdownMenu>
@@ -1072,11 +1077,11 @@ export function GeographicMaster({ view }: { view: GeographicView }) {
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onClick={() => handleEdit(state)}>
                             <Edit className="mr-2 h-4 w-4" />
-                            Edit
+                            {t('geo.action.edit')}
                           </DropdownMenuItem>
                           <DropdownMenuItem onClick={() => handleDelete(state.id)} className="text-red-600">
                             <Trash2 className="mr-2 h-4 w-4" />
-                            Delete
+                            {t('geo.action.delete')}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -1095,13 +1100,13 @@ export function GeographicMaster({ view }: { view: GeographicView }) {
                 <TableHead className="w-12">
                   <Checkbox />
                 </TableHead>
-                <TableHead>City Name</TableHead>
-                <TableHead>Code</TableHead>
-                <TableHead>State</TableHead>
-                <TableHead>Country</TableHead>
-                <TableHead>Postal Code</TableHead>
-                <TableHead>Timezone</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>{t('geo.table.cityName')}</TableHead>
+                <TableHead>{t('geo.table.code')}</TableHead>
+                <TableHead>{t('geo.table.state')}</TableHead>
+                <TableHead>{t('geo.table.country')}</TableHead>
+                <TableHead>{t('geo.table.postalCode')}</TableHead>
+                <TableHead>{t('geo.table.timezone')}</TableHead>
+                <TableHead>{t('geo.table.status')}</TableHead>
                 <TableHead className="w-12"></TableHead>
               </TableRow>
             </TableHeader>
@@ -1121,7 +1126,7 @@ export function GeographicMaster({ view }: { view: GeographicView }) {
                     <TableCell className="text-neutral-600">{city.postalCode || '-'}</TableCell>
                     <TableCell className="text-neutral-600 text-sm">{city.timezone || '-'}</TableCell>
                     <TableCell>
-                      <Badge variant={getStatusVariant(city.status)}>{city.status}</Badge>
+                      <Badge variant={getStatusVariant(city.status)}>{t(getStatusTranslationKey(city.status))}</Badge>
                     </TableCell>
                     <TableCell onClick={(e) => e.stopPropagation()}>
                       <DropdownMenu>
@@ -1133,11 +1138,11 @@ export function GeographicMaster({ view }: { view: GeographicView }) {
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onClick={() => handleEdit(city)}>
                             <Edit className="mr-2 h-4 w-4" />
-                            Edit
+                            {t('geo.action.edit')}
                           </DropdownMenuItem>
                           <DropdownMenuItem onClick={() => handleDelete(city.id)} className="text-red-600">
                             <Trash2 className="mr-2 h-4 w-4" />
-                            Delete
+                            {t('geo.action.delete')}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>

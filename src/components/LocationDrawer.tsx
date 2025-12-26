@@ -12,6 +12,7 @@ import { ScrollArea } from './ui/scroll-area';
 import { MapPin, Info, Clock } from 'lucide-react';
 import { toast } from 'sonner@2.0.3';
 import { sanitizeInput, isValidCode, validateFormData } from '../lib/securityUtils';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface LocationDrawerProps {
   open: boolean;
@@ -26,6 +27,7 @@ export function LocationDrawer({
   location,
   onSave,
 }: LocationDrawerProps) {
+  const { t, dir } = useLanguage();
   const [formData, setFormData] = useState<Partial<Location>>({});
 
   useEffect(() => {
@@ -58,7 +60,7 @@ export function LocationDrawer({
 
     // Additional validation
     if (formData.code && !isValidCode(formData.code)) {
-      toast.error('Location code must be alphanumeric (2-20 characters)');
+      toast.error(t('toast.locationCodeInvalid'));
       return;
     }
 
@@ -82,20 +84,20 @@ export function LocationDrawer({
     } as Location;
 
     onSave(savedLocation);
-    toast.success(`Location ${location ? 'updated' : 'created'} successfully`);
+    toast.success(t(location ? 'toast.locationUpdated' : 'toast.locationCreated'));
     onOpenChange(false);
   };
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-[80vw] sm:w-[540px] p-0 flex flex-col">
+      <SheetContent className="w-[80vw] sm:w-[540px] p-0 flex flex-col" dir={dir}>
         <SheetHeader className="px-6 py-4 border-b bg-gradient-to-r from-teal-50 to-cyan-50">
           <SheetTitle className="flex items-center gap-2">
             <MapPin className="h-5 w-5 text-teal-600" />
-            {location ? 'Edit' : 'New'} Location
+            {t(location ? 'locDrawer.edit' : 'locDrawer.new')} {t('locDrawer.title')}
           </SheetTitle>
           <SheetDescription>
-            {location ? 'Update location information' : 'Create a new office location'}
+            {t(location ? 'locDrawer.editDescription' : 'locDrawer.createDescription')}
           </SheetDescription>
         </SheetHeader>
 
@@ -104,11 +106,11 @@ export function LocationDrawer({
             <TabsList>
               <TabsTrigger value="details">
                 <Info className="h-4 w-4 mr-2" />
-                Details
+                {t('locDrawer.tabDetails')}
               </TabsTrigger>
               <TabsTrigger value="activity">
                 <Clock className="h-4 w-4 mr-2" />
-                Activity Log
+                {t('locDrawer.tabActivityLog')}
               </TabsTrigger>
             </TabsList>
           </div>
@@ -118,47 +120,47 @@ export function LocationDrawer({
               <TabsContent value="details" className="mt-0 space-y-4">
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="locationName">Location Name *</Label>
+                    <Label htmlFor="locationName">{t('locDrawer.locationName')} *</Label>
                     <Input
                       id="locationName"
                       value={formData.locationName || ''}
                       onChange={(e) => setFormData({ ...formData, locationName: e.target.value })}
-                      placeholder="London Office"
+                      placeholder={t('locDrawer.locationNamePlaceholder')}
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="code">Code *</Label>
+                    <Label htmlFor="code">{t('locDrawer.code')} *</Label>
                     <Input
                       id="code"
                       value={formData.code || ''}
                       onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
-                      placeholder="LOC-001"
+                      placeholder={t('locDrawer.codePlaceholder')}
                       maxLength={20}
                     />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="address">Address *</Label>
+                  <Label htmlFor="address">{t('locDrawer.address')} *</Label>
                   <Textarea
                     id="address"
                     value={formData.address || ''}
                     onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                    placeholder="Street address, building, floor"
+                    placeholder={t('locDrawer.addressPlaceholder')}
                     rows={2}
                   />
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-3">
                   <div className="space-y-2">
-                    <Label htmlFor="country">Country</Label>
+                    <Label htmlFor="country">{t('locDrawer.country')}</Label>
                     <Select
                       value={formData.countryId || ''}
                       onValueChange={(value) => setFormData({ ...formData, countryId: value, stateId: '', cityId: '' })}
                     >
                       <SelectTrigger id="country">
-                        <SelectValue placeholder="Select country" />
+                        <SelectValue placeholder={t('locDrawer.selectCountry')} />
                       </SelectTrigger>
                       <SelectContent>
                         {mockCountries.map((country) => (
@@ -171,13 +173,13 @@ export function LocationDrawer({
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="state">State/Province</Label>
+                    <Label htmlFor="state">{t('locDrawer.stateProvince')}</Label>
                     <Select
                       value={formData.stateId || ''}
                       onValueChange={(value) => setFormData({ ...formData, stateId: value, cityId: '' })}
                     >
                       <SelectTrigger id="state">
-                        <SelectValue placeholder="Select state" />
+                        <SelectValue placeholder={t('locDrawer.selectState')} />
                       </SelectTrigger>
                       <SelectContent>
                         {mockStates
@@ -192,13 +194,13 @@ export function LocationDrawer({
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="city">City</Label>
+                    <Label htmlFor="city">{t('locDrawer.city')}</Label>
                     <Select
                       value={formData.cityId || ''}
                       onValueChange={(value) => setFormData({ ...formData, cityId: value })}
                     >
                       <SelectTrigger id="city">
-                        <SelectValue placeholder="Select city" />
+                        <SelectValue placeholder={t('locDrawer.selectCity')} />
                       </SelectTrigger>
                       <SelectContent>
                         {mockCities
@@ -215,42 +217,42 @@ export function LocationDrawer({
 
                 <div className="grid gap-4 md:grid-cols-3">
                   <div className="space-y-2">
-                    <Label htmlFor="zipCode">Zip/Postal Code</Label>
+                    <Label htmlFor="zipCode">{t('locDrawer.zipPostalCode')}</Label>
                     <Input
                       id="zipCode"
                       value={formData.zipCode || ''}
                       onChange={(e) => setFormData({ ...formData, zipCode: e.target.value })}
-                      placeholder="SW1A 1AA"
+                      placeholder={t('locDrawer.zipPlaceholder')}
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="timezone">Timezone</Label>
+                    <Label htmlFor="timezone">{t('locDrawer.timezone')}</Label>
                     <Select
                       value={formData.timezone || ''}
                       onValueChange={(value) => setFormData({ ...formData, timezone: value })}
                     >
                       <SelectTrigger id="timezone">
-                        <SelectValue placeholder="Select timezone" />
+                        <SelectValue placeholder={t('locDrawer.selectTimezone')} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="Europe/London">Europe/London (GMT)</SelectItem>
-                        <SelectItem value="America/New_York">America/New_York (EST)</SelectItem>
-                        <SelectItem value="America/Los_Angeles">America/Los_Angeles (PST)</SelectItem>
-                        <SelectItem value="Asia/Kolkata">Asia/Kolkata (IST)</SelectItem>
-                        <SelectItem value="Asia/Singapore">Asia/Singapore (SGT)</SelectItem>
+                        <SelectItem value="Europe/London">{t('locDrawer.timezoneGMT')}</SelectItem>
+                        <SelectItem value="America/New_York">{t('locDrawer.timezoneEST')}</SelectItem>
+                        <SelectItem value="America/Los_Angeles">{t('locDrawer.timezonePST')}</SelectItem>
+                        <SelectItem value="Asia/Kolkata">{t('locDrawer.timezoneIST')}</SelectItem>
+                        <SelectItem value="Asia/Singapore">{t('locDrawer.timezoneSGT')}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="currency">Currency</Label>
+                    <Label htmlFor="currency">{t('locDrawer.currency')}</Label>
                     <Select
                       value={formData.currency || ''}
                       onValueChange={(value) => setFormData({ ...formData, currency: value })}
                     >
                       <SelectTrigger id="currency">
-                        <SelectValue placeholder="Select currency" />
+                        <SelectValue placeholder={t('locDrawer.selectCurrency')} />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="GBP">GBP</SelectItem>
@@ -263,17 +265,17 @@ export function LocationDrawer({
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="status">Status</Label>
+                  <Label htmlFor="status">{t('locDrawer.status')}</Label>
                   <Select
                     value={formData.status || 'Active'}
                     onValueChange={(value: any) => setFormData({ ...formData, status: value })}
                   >
                     <SelectTrigger id="status">
-                      <SelectValue placeholder="Select status" />
+                      <SelectValue placeholder={t('locDrawer.selectStatus')} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Active">Active</SelectItem>
-                      <SelectItem value="Inactive">Inactive</SelectItem>
+                      <SelectItem value="Active">{t('status.active')}</SelectItem>
+                      <SelectItem value="Inactive">{t('status.inactive')}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -283,12 +285,12 @@ export function LocationDrawer({
                 {location && (
                   <div className="space-y-3">
                     <div className="text-sm">
-                      <p className="text-neutral-600">Created by</p>
+                      <p className="text-neutral-600">{t('locDrawer.createdBy')}</p>
                       <p className="text-neutral-900">{location.createdBy}</p>
                       <p className="text-xs text-neutral-500">{location.createdOn}</p>
                     </div>
                     <div className="text-sm">
-                      <p className="text-neutral-600">Last modified by</p>
+                      <p className="text-neutral-600">{t('locDrawer.lastModifiedBy')}</p>
                       <p className="text-neutral-900">{location.lastModifiedBy}</p>
                       <p className="text-xs text-neutral-500">{location.lastModifiedOn}</p>
                     </div>
@@ -301,10 +303,10 @@ export function LocationDrawer({
 
         <div className="border-t px-6 py-4 bg-gradient-to-r from-teal-50 to-cyan-50 flex items-center justify-between">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t('locDrawer.cancel')}
           </Button>
           <Button onClick={handleSave} className="bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700">
-            Save
+            {t('locDrawer.save')}
           </Button>
         </div>
       </SheetContent>

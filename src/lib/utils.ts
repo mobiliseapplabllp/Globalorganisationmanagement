@@ -107,3 +107,19 @@ export function filterBySearch<T>(items: T[], searchTerm: string, fields: (keyof
     })
   );
 }
+
+// Get translated status key
+// This function returns the translation key for a given status value
+// Usage: t(getStatusTranslationKey(status))
+export function getStatusTranslationKey(status: string): string {
+  const statusKeyMap: Record<string, string> = {
+    'Active': 'status.active',
+    'Inactive': 'status.inactive',
+    'Pending Approval': 'status.pending',
+    'Approved': 'status.approved',
+    'Rejected': 'status.rejected',
+    'Draft': 'status.draft',
+    'Archived': 'status.archived',
+  };
+  return statusKeyMap[status] || status;
+}

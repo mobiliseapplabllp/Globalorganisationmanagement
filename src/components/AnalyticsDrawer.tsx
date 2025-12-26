@@ -1,39 +1,41 @@
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from './ui/sheet';
-import { ScrollArea } from './ui/scroll-area';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
-import { Badge } from './ui/badge';
-import { Button } from './ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
-import { 
-  X, 
-  TrendingUp, 
-  TrendingDown, 
-  BarChart3, 
-  PieChart, 
-  Activity,
-  Download,
-  Calendar,
-  Filter,
-  Zap,
-  Target,
-  Users,
-  Building2,
-  DollarSign,
-  Globe,
-  Briefcase
-} from 'lucide-react';
-import { 
-  mockOrganizations, 
-  mockProfitCenters, 
-  mockCostCenters, 
-  mockCountries, 
-  mockDepartments,
-  mockDesignations,
-  mockBusinessUnits,
-  mockLocations
-} from '../lib/mockData';
 import { toast } from 'sonner@2.0.3';
 import { Progress } from './ui/progress';
+import { useLanguage } from '../contexts/LanguageContext';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from './ui/sheet';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
+import { Button } from './ui/button';
+import { Badge } from './ui/badge';
+import { ScrollArea } from './ui/scroll-area';
+import {
+  Activity,
+  BarChart3,
+  Building2,
+  Briefcase,
+  DollarSign,
+  Download,
+  Globe,
+  PieChart,
+  Target,
+  TrendingUp,
+  Users,
+  X,
+  Zap,
+} from 'lucide-react';
+import {
+  mockOrganizations,
+  mockProfitCenters,
+  mockCostCenters,
+  mockDepartments,
+  mockLocations,
+  mockCountries,
+} from '../lib/mockData';
 
 interface AnalyticsDrawerProps {
   open: boolean;
@@ -41,6 +43,7 @@ interface AnalyticsDrawerProps {
 }
 
 export function AnalyticsDrawer({ open, onOpenChange }: AnalyticsDrawerProps) {
+  const { t } = useLanguage();
   
   // Calculate analytics metrics
   const totalOrgs = mockOrganizations.length;
@@ -86,7 +89,7 @@ export function AnalyticsDrawer({ open, onOpenChange }: AnalyticsDrawerProps) {
   const growthMetrics = {
     orgGrowth: 12,
     profitCenterGrowth: 18,
-    costCenterGrowth: 8,
+    costCenterGrowth: 48,
     departmentGrowth: 5,
   };
 
@@ -144,10 +147,10 @@ export function AnalyticsDrawer({ open, onOpenChange }: AnalyticsDrawerProps) {
             <div className="flex-1">
               <SheetTitle id="analytics-drawer-title" className="flex items-center gap-2">
                 <BarChart3 className="h-5 w-5 text-blue-600" />
-                Analytics & Insights
+                {t('analytics.pageTitle')}
               </SheetTitle>
               <SheetDescription id="analytics-drawer-description" className="mt-1">
-                Comprehensive data analysis and performance metrics
+                {t('analytics.pageDescription')}
               </SheetDescription>
             </div>
             <div className="flex items-center gap-2">
@@ -158,13 +161,13 @@ export function AnalyticsDrawer({ open, onOpenChange }: AnalyticsDrawerProps) {
                 className="bg-white"
               >
                 <Download className="mr-2 h-4 w-4" />
-                Export Report
+                {t('analytics.export')}
               </Button>
               <Button 
                 variant="ghost" 
                 size="icon"
                 onClick={() => onOpenChange(false)}
-                aria-label="Close analytics drawer"
+                aria-label={t('aria.closeAnalyticsDrawer')}
               >
                 <X className="h-4 w-4" />
               </Button>
@@ -178,19 +181,19 @@ export function AnalyticsDrawer({ open, onOpenChange }: AnalyticsDrawerProps) {
               <TabsList className="grid w-full grid-cols-4 mb-6 bg-gradient-to-r from-blue-50 to-indigo-50">
                 <TabsTrigger value="overview" className="gap-2">
                   <Activity className="h-4 w-4" />
-                  Overview
+                  {t('analytics.tabOverview')}
                 </TabsTrigger>
                 <TabsTrigger value="growth" className="gap-2">
                   <TrendingUp className="h-4 w-4" />
-                  Growth
+                  {t('analytics.tabGrowth')}
                 </TabsTrigger>
                 <TabsTrigger value="distribution" className="gap-2">
                   <PieChart className="h-4 w-4" />
-                  Distribution
+                  {t('analytics.tabDistribution')}
                 </TabsTrigger>
                 <TabsTrigger value="performance" className="gap-2">
                   <Target className="h-4 w-4" />
-                  Performance
+                  {t('analytics.tabPerformance')}
                 </TabsTrigger>
               </TabsList>
 
@@ -201,13 +204,13 @@ export function AnalyticsDrawer({ open, onOpenChange }: AnalyticsDrawerProps) {
                     <CardHeader className="pb-2 p-4">
                       <CardDescription className="flex items-center gap-2">
                         <Building2 className="h-4 w-4 text-blue-600" />
-                        Organizations
+                        {t('analytics.organizations')}
                       </CardDescription>
                       <CardTitle className="text-2xl text-blue-900">{totalOrgs}</CardTitle>
                     </CardHeader>
                     <CardContent className="p-4 pt-0">
                       <div className="text-xs text-neutral-600">
-                        <span className="text-green-600">{activeOrgs} active</span> • {totalOrgs - activeOrgs} inactive
+                        <span className="text-green-600">{activeOrgs} {t('analytics.active')}</span> • {totalOrgs - activeOrgs} {t('analytics.inactive')}
                       </div>
                       <Progress value={(activeOrgs / totalOrgs) * 100} className="mt-2 h-1.5" />
                     </CardContent>
@@ -217,17 +220,17 @@ export function AnalyticsDrawer({ open, onOpenChange }: AnalyticsDrawerProps) {
                     <CardHeader className="pb-2 p-4">
                       <CardDescription className="flex items-center gap-2">
                         <DollarSign className="h-4 w-4 text-green-600" />
-                        Profit Centers
+                        {t('analytics.profitCenters')}
                       </CardDescription>
                       <CardTitle className="text-2xl text-green-900">{totalProfitCenters}</CardTitle>
                     </CardHeader>
                     <CardContent className="p-4 pt-0">
                       <div className="text-xs text-neutral-600">
-                        Across {totalOrgs} organizations
+                        {t('analytics.acrossOrganizations', { count: totalOrgs })}
                       </div>
                       <div className="text-xs text-green-600 mt-1 flex items-center gap-1">
                         <TrendingUp className="h-3 w-3" />
-                        +{growthMetrics.profitCenterGrowth}% this quarter
+                        {t('analytics.thisQuarter', { percent: growthMetrics.profitCenterGrowth })}
                       </div>
                     </CardContent>
                   </Card>
@@ -236,17 +239,17 @@ export function AnalyticsDrawer({ open, onOpenChange }: AnalyticsDrawerProps) {
                     <CardHeader className="pb-2 p-4">
                       <CardDescription className="flex items-center gap-2">
                         <Briefcase className="h-4 w-4 text-purple-600" />
-                        Cost Centers
+                        {t('analytics.costCenters')}
                       </CardDescription>
                       <CardTitle className="text-2xl text-purple-900">{totalCostCenters}</CardTitle>
                     </CardHeader>
                     <CardContent className="p-4 pt-0">
                       <div className="text-xs text-neutral-600">
-                        Under {totalProfitCenters} profit centers
+                        {t('analytics.underProfitCenters', { count: totalProfitCenters })}
                       </div>
                       <div className="text-xs text-green-600 mt-1 flex items-center gap-1">
                         <TrendingUp className="h-3 w-3" />
-                        +{growthMetrics.costCenterGrowth}% this quarter
+                        {t('analytics.thisQuarter', { percent: growthMetrics.costCenterGrowth })}
                       </div>
                     </CardContent>
                   </Card>
@@ -255,16 +258,16 @@ export function AnalyticsDrawer({ open, onOpenChange }: AnalyticsDrawerProps) {
                     <CardHeader className="pb-2 p-4">
                       <CardDescription className="flex items-center gap-2">
                         <Globe className="h-4 w-4 text-orange-600" />
-                        Global Reach
+                        {t('analytics.globalReach')}
                       </CardDescription>
                       <CardTitle className="text-2xl text-orange-900">{totalCountries}</CardTitle>
                     </CardHeader>
                     <CardContent className="p-4 pt-0">
                       <div className="text-xs text-neutral-600">
-                        Countries • {totalLocations} locations
+                        {t('analytics.countries')} • {t('analytics.locations', { count: totalLocations })}
                       </div>
                       <div className="text-xs text-neutral-500 mt-1">
-                        International presence
+                        {t('analytics.internationalPresence')}
                       </div>
                     </CardContent>
                   </Card>
@@ -274,35 +277,35 @@ export function AnalyticsDrawer({ open, onOpenChange }: AnalyticsDrawerProps) {
                   <CardHeader className="border-b bg-gradient-to-r from-blue-50/50 to-indigo-50/50">
                     <CardTitle className="flex items-center gap-2">
                       <Activity className="h-5 w-5 text-blue-600" />
-                      Key Performance Indicators
+                      {t('analytics.keyPerformanceIndicators')}
                     </CardTitle>
-                    <CardDescription>Real-time metrics and operational health</CardDescription>
+                    <CardDescription>{t('analytics.realTimeMetrics')}</CardDescription>
                   </CardHeader>
                   <CardContent className="p-6">
                     <div className="grid gap-4 md:grid-cols-3">
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                          <span className="text-sm text-neutral-600">Data Completeness</span>
+                          <span className="text-sm text-neutral-600">{t('analytics.dataCompleteness')}</span>
                           <span className="text-sm text-neutral-900">94%</span>
                         </div>
                         <Progress value={94} className="h-2" />
-                        <p className="text-xs text-neutral-500">Excellent data quality</p>
+                        <p className="text-xs text-neutral-500">{t('analytics.excellentDataQuality')}</p>
                       </div>
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                          <span className="text-sm text-neutral-600">Approval Rate</span>
+                          <span className="text-sm text-neutral-600">{t('analytics.approvalRate')}</span>
                           <span className="text-sm text-neutral-900">87%</span>
                         </div>
                         <Progress value={87} className="h-2" />
-                        <p className="text-xs text-neutral-500">Above target threshold</p>
+                        <p className="text-xs text-neutral-500">{t('analytics.aboveTargetThreshold')}</p>
                       </div>
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                          <span className="text-sm text-neutral-600">System Utilization</span>
+                          <span className="text-sm text-neutral-600">{t('analytics.systemUtilization')}</span>
                           <span className="text-sm text-neutral-900">78%</span>
                         </div>
                         <Progress value={78} className="h-2" />
-                        <p className="text-xs text-neutral-500">Active user engagement</p>
+                        <p className="text-xs text-neutral-500">{t('analytics.activeUserEngagement')}</p>
                       </div>
                     </div>
                   </CardContent>
@@ -315,9 +318,9 @@ export function AnalyticsDrawer({ open, onOpenChange }: AnalyticsDrawerProps) {
                   <CardHeader className="border-b bg-gradient-to-r from-green-50/50 to-emerald-50/50">
                     <CardTitle className="flex items-center gap-2">
                       <TrendingUp className="h-5 w-5 text-green-600" />
-                      Growth Trends
+                      {t('analytics.growthTrends')}
                     </CardTitle>
-                    <CardDescription>Quarter-over-quarter growth analysis</CardDescription>
+                    <CardDescription>{t('analytics.quarterOverQuarter')}</CardDescription>
                   </CardHeader>
                   <CardContent className="p-6">
                     <div className="space-y-6">
@@ -325,16 +328,16 @@ export function AnalyticsDrawer({ open, onOpenChange }: AnalyticsDrawerProps) {
                         <div>
                           <div className="flex items-center gap-2 mb-1">
                             <Building2 className="h-4 w-4 text-green-600" />
-                            <span className="text-neutral-900">Organization Growth</span>
+                            <span className="text-neutral-900">{t('analytics.organizationGrowth')}</span>
                           </div>
-                          <p className="text-xs text-neutral-600">New organizations added this quarter</p>
+                          <p className="text-xs text-neutral-600">{t('analytics.newOrganizationsAdded')}</p>
                         </div>
                         <div className="text-right">
                           <div className="text-2xl text-green-600 flex items-center gap-1">
                             <TrendingUp className="h-5 w-5" />
                             +{growthMetrics.orgGrowth}%
                           </div>
-                          <p className="text-xs text-neutral-600 mt-1">vs. last quarter</p>
+                          <p className="text-xs text-neutral-600 mt-1">{t('analytics.vsLastQuarter')}</p>
                         </div>
                       </div>
 
@@ -342,16 +345,16 @@ export function AnalyticsDrawer({ open, onOpenChange }: AnalyticsDrawerProps) {
                         <div>
                           <div className="flex items-center gap-2 mb-1">
                             <DollarSign className="h-4 w-4 text-blue-600" />
-                            <span className="text-neutral-900">Profit Center Expansion</span>
+                            <span className="text-neutral-900">{t('analytics.profitCenterExpansion')}</span>
                           </div>
-                          <p className="text-xs text-neutral-600">New profit centers created</p>
+                          <p className="text-xs text-neutral-600">{t('analytics.newProfitCentersCreated')}</p>
                         </div>
                         <div className="text-right">
                           <div className="text-2xl text-blue-600 flex items-center gap-1">
                             <TrendingUp className="h-5 w-5" />
                             +{growthMetrics.profitCenterGrowth}%
                           </div>
-                          <p className="text-xs text-neutral-600 mt-1">vs. last quarter</p>
+                          <p className="text-xs text-neutral-600 mt-1">{t('analytics.vsLastQuarter')}</p>
                         </div>
                       </div>
 
@@ -359,16 +362,16 @@ export function AnalyticsDrawer({ open, onOpenChange }: AnalyticsDrawerProps) {
                         <div>
                           <div className="flex items-center gap-2 mb-1">
                             <Briefcase className="h-4 w-4 text-purple-600" />
-                            <span className="text-neutral-900">Cost Center Growth</span>
+                            <span className="text-neutral-900">{t('analytics.costCenterGrowth')}</span>
                           </div>
-                          <p className="text-xs text-neutral-600">New cost centers established</p>
+                          <p className="text-xs text-neutral-600">{t('analytics.newCostCentersEstablished')}</p>
                         </div>
                         <div className="text-right">
                           <div className="text-2xl text-purple-600 flex items-center gap-1">
                             <TrendingUp className="h-5 w-5" />
                             +{growthMetrics.costCenterGrowth}%
                           </div>
-                          <p className="text-xs text-neutral-600 mt-1">vs. last quarter</p>
+                          <p className="text-xs text-neutral-600 mt-1">{t('analytics.vsLastQuarter')}</p>
                         </div>
                       </div>
 
@@ -376,16 +379,16 @@ export function AnalyticsDrawer({ open, onOpenChange }: AnalyticsDrawerProps) {
                         <div>
                           <div className="flex items-center gap-2 mb-1">
                             <Users className="h-4 w-4 text-orange-600" />
-                            <span className="text-neutral-900">Department Growth</span>
+                            <span className="text-neutral-900">{t('analytics.departmentGrowth')}</span>
                           </div>
-                          <p className="text-xs text-neutral-600">New departments formed</p>
+                          <p className="text-xs text-neutral-600">{t('analytics.newDepartmentsFormed')}</p>
                         </div>
                         <div className="text-right">
                           <div className="text-2xl text-orange-600 flex items-center gap-1">
                             <TrendingUp className="h-5 w-5" />
                             +{growthMetrics.departmentGrowth}%
                           </div>
-                          <p className="text-xs text-neutral-600 mt-1">vs. last quarter</p>
+                          <p className="text-xs text-neutral-600 mt-1">{t('analytics.vsLastQuarter')}</p>
                         </div>
                       </div>
                     </div>
@@ -400,9 +403,9 @@ export function AnalyticsDrawer({ open, onOpenChange }: AnalyticsDrawerProps) {
                     <CardHeader className="border-b bg-gradient-to-r from-blue-50/50 to-indigo-50/50">
                       <CardTitle className="flex items-center gap-2 text-base">
                         <PieChart className="h-4 w-4 text-blue-600" />
-                        By Organization Type
+                        {t('analytics.byOrganizationType')}
                       </CardTitle>
-                      <CardDescription>Distribution across types</CardDescription>
+                      <CardDescription>{t('analytics.distributionAcrossTypes')}</CardDescription>
                     </CardHeader>
                     <CardContent className="p-4">
                       <div className="space-y-3">
@@ -423,17 +426,17 @@ export function AnalyticsDrawer({ open, onOpenChange }: AnalyticsDrawerProps) {
                     <CardHeader className="border-b bg-gradient-to-r from-green-50/50 to-emerald-50/50">
                       <CardTitle className="flex items-center gap-2 text-base">
                         <Activity className="h-4 w-4 text-green-600" />
-                        By Status
+                        {t('analytics.byStatus')}
                       </CardTitle>
-                      <CardDescription>Current operational status</CardDescription>
+                      <CardDescription>{t('analytics.currentOperationalStatus')}</CardDescription>
                     </CardHeader>
                     <CardContent className="p-4">
                       <div className="space-y-3">
                         <div>
                           <div className="flex items-center justify-between mb-1.5">
                             <span className="text-sm text-neutral-600 flex items-center gap-2">
-                              Active
-                              <Badge variant="default" className="text-xs">Primary</Badge>
+                              {t('status.active')}
+                              <Badge variant="default" className="text-xs">{t('analytics.primary')}</Badge>
                             </span>
                             <span className="text-sm text-neutral-900">{orgsByStatus.active}</span>
                           </div>
@@ -441,14 +444,14 @@ export function AnalyticsDrawer({ open, onOpenChange }: AnalyticsDrawerProps) {
                         </div>
                         <div>
                           <div className="flex items-center justify-between mb-1.5">
-                            <span className="text-sm text-neutral-600">Inactive</span>
+                            <span className="text-sm text-neutral-600">{t('status.inactive')}</span>
                             <span className="text-sm text-neutral-900">{orgsByStatus.inactive}</span>
                           </div>
                           <Progress value={(orgsByStatus.inactive / totalOrgs) * 100} className="h-2 bg-neutral-200" />
                         </div>
                         <div>
                           <div className="flex items-center justify-between mb-1.5">
-                            <span className="text-sm text-neutral-600">Pending</span>
+                            <span className="text-sm text-neutral-600">{t('status.pending')}</span>
                             <span className="text-sm text-neutral-900">{orgsByStatus.pending}</span>
                           </div>
                           <Progress value={(orgsByStatus.pending / totalOrgs) * 100} className="h-2 bg-yellow-200" />
@@ -461,9 +464,9 @@ export function AnalyticsDrawer({ open, onOpenChange }: AnalyticsDrawerProps) {
                     <CardHeader className="border-b bg-gradient-to-r from-purple-50/50 to-pink-50/50">
                       <CardTitle className="flex items-center gap-2 text-base">
                         <Briefcase className="h-4 w-4 text-purple-600" />
-                        Cost Center Types
+                        {t('analytics.costCenterTypes')}
                       </CardTitle>
-                      <CardDescription>Breakdown by category</CardDescription>
+                      <CardDescription>{t('analytics.breakdownByCategory')}</CardDescription>
                     </CardHeader>
                     <CardContent className="p-4">
                       <div className="space-y-3">
@@ -484,9 +487,9 @@ export function AnalyticsDrawer({ open, onOpenChange }: AnalyticsDrawerProps) {
                     <CardHeader className="border-b bg-gradient-to-r from-orange-50/50 to-red-50/50">
                       <CardTitle className="flex items-center gap-2 text-base">
                         <Globe className="h-4 w-4 text-orange-600" />
-                        Geographic Distribution
+                        {t('analytics.geographicDistribution')}
                       </CardTitle>
-                      <CardDescription>By country presence</CardDescription>
+                      <CardDescription>{t('analytics.byCountryPresence')}</CardDescription>
                     </CardHeader>
                     <CardContent className="p-4">
                       <div className="space-y-3">
@@ -511,61 +514,61 @@ export function AnalyticsDrawer({ open, onOpenChange }: AnalyticsDrawerProps) {
                   <CardHeader className="border-b bg-gradient-to-r from-blue-50/50 to-indigo-50/50">
                     <CardTitle className="flex items-center gap-2">
                       <Target className="h-5 w-5 text-blue-600" />
-                      Performance Scorecard
+                      {t('analytics.performanceScorecard')}
                     </CardTitle>
-                    <CardDescription>Key metrics and operational benchmarks</CardDescription>
+                    <CardDescription>{t('analytics.keyMetricsAndBenchmarks')}</CardDescription>
                   </CardHeader>
                   <CardContent className="p-6">
                     <div className="grid gap-6 md:grid-cols-2">
                       <div className="space-y-4">
                         <div className="flex items-center justify-between p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg border border-green-200">
                           <div>
-                            <div className="text-sm text-neutral-600 mb-1">Data Quality Score</div>
+                            <div className="text-sm text-neutral-600 mb-1">{t('analytics.dataQualityScore')}</div>
                             <div className="text-2xl text-green-900">94/100</div>
                           </div>
-                          <Badge className="bg-green-600">Excellent</Badge>
+                          <Badge className="bg-green-600">{t('analytics.excellent')}</Badge>
                         </div>
 
                         <div className="flex items-center justify-between p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border border-blue-200">
                           <div>
-                            <div className="text-sm text-neutral-600 mb-1">Compliance Rate</div>
+                            <div className="text-sm text-neutral-600 mb-1">{t('analytics.complianceRate')}</div>
                             <div className="text-2xl text-blue-900">98%</div>
                           </div>
-                          <Badge className="bg-blue-600">Outstanding</Badge>
+                          <Badge className="bg-blue-600">{t('analytics.outstanding')}</Badge>
                         </div>
 
                         <div className="flex items-center justify-between p-4 bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg border border-purple-200">
                           <div>
-                            <div className="text-sm text-neutral-600 mb-1">Workflow Efficiency</div>
+                            <div className="text-sm text-neutral-600 mb-1">{t('analytics.workflowEfficiency')}</div>
                             <div className="text-2xl text-purple-900">85%</div>
                           </div>
-                          <Badge className="bg-purple-600">Very Good</Badge>
+                          <Badge className="bg-purple-600">{t('analytics.veryGood')}</Badge>
                         </div>
                       </div>
 
                       <div className="space-y-4">
                         <div className="flex items-center justify-between p-4 bg-gradient-to-r from-orange-50 to-amber-50 rounded-lg border border-orange-200">
                           <div>
-                            <div className="text-sm text-neutral-600 mb-1">User Adoption</div>
+                            <div className="text-sm text-neutral-600 mb-1">{t('analytics.userAdoption')}</div>
                             <div className="text-2xl text-orange-900">78%</div>
                           </div>
-                          <Badge className="bg-orange-600">Good</Badge>
+                          <Badge className="bg-orange-600">{t('analytics.good')}</Badge>
                         </div>
 
                         <div className="flex items-center justify-between p-4 bg-gradient-to-r from-teal-50 to-cyan-50 rounded-lg border border-teal-200">
                           <div>
-                            <div className="text-sm text-neutral-600 mb-1">Response Time</div>
+                            <div className="text-sm text-neutral-600 mb-1">{t('analytics.responseTime')}</div>
                             <div className="text-2xl text-teal-900">1.2s</div>
                           </div>
-                          <Badge className="bg-teal-600">Fast</Badge>
+                          <Badge className="bg-teal-600">{t('analytics.fast')}</Badge>
                         </div>
 
                         <div className="flex items-center justify-between p-4 bg-gradient-to-r from-rose-50 to-pink-50 rounded-lg border border-rose-200">
                           <div>
-                            <div className="text-sm text-neutral-600 mb-1">Error Rate</div>
+                            <div className="text-sm text-neutral-600 mb-1">{t('analytics.errorRate')}</div>
                             <div className="text-2xl text-rose-900">0.3%</div>
                           </div>
-                          <Badge className="bg-rose-600">Minimal</Badge>
+                          <Badge className="bg-rose-600">{t('analytics.low')}</Badge>
                         </div>
                       </div>
                     </div>
@@ -574,7 +577,7 @@ export function AnalyticsDrawer({ open, onOpenChange }: AnalyticsDrawerProps) {
                       <div className="flex items-start gap-3">
                         <Zap className="h-5 w-5 text-blue-600 mt-0.5" />
                         <div>
-                          <h4 className="text-neutral-900 mb-1">AI-Powered Insights</h4>
+                          <h4 className="text-neutral-900 mb-1">{t('analytics.aiInsights')}</h4>
                           <p className="text-sm text-neutral-600">
                             Your organization's master data quality is <strong>above industry standards</strong>. 
                             Current growth trajectory suggests you'll reach 50 organizations by Q4 2025. 

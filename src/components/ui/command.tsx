@@ -12,6 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "./dialog";
+import { VisuallyHidden } from "./visually-hidden";
 
 function Command({
   className,

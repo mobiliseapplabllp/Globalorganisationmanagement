@@ -19,10 +19,11 @@ import {
   BreadcrumbSeparator,
 } from './ui/breadcrumb';
 import { Building2, DollarSign, FileText, Clock, ChevronRight, Sparkles, Lightbulb, Info, TrendingUp, History, BarChart3, Calendar } from 'lucide-react';
-import { generateId, formatDate } from '../lib/utils';
+import { generateId, formatDate, getStatusTranslationKey } from '../lib/utils';
 import { ProfitCenterDrawer } from './ProfitCenterDrawer';
 import { toast } from 'sonner@2.0.3';
 import { sanitizeInput, isValidEmail, isValidCode, isValidURL, validateFormData } from '../lib/securityUtils';
+import { useLanguage } from '../contexts/LanguageContext';
 import {
   Table,
   TableBody,
@@ -49,6 +50,7 @@ export function OrganizationDrawer({
   const [selectedProfitCenter, setSelectedProfitCenter] = useState<ProfitCenter | null>(null);
   const [profitCenterDrawerOpen, setProfitCenterDrawerOpen] = useState(false);
   const [showAISuggestions, setShowAISuggestions] = useState(false);
+  const { t } = useLanguage();
 
   const profitCenters = organization
     ? mockProfitCenters.filter(pc => pc.organizationId === organization.id)
@@ -70,7 +72,7 @@ export function OrganizationDrawer({
 
   const handleSave = () => {
     // Validate required fields
-    const validation = validateFormData(formData, ['organizationName', 'organizationCode', 'countryId']);
+    const validation = validateFormData(formData, ['organizationName', 'organizationCode', 'countryId'], t);
     
     if (!validation.isValid) {
       validation.errors.forEach(error => toast.error(error));
@@ -79,17 +81,17 @@ export function OrganizationDrawer({
 
     // Additional validation
     if (formData.organizationCode && !isValidCode(formData.organizationCode)) {
-      toast.error('Organization code must be alphanumeric (2-20 characters)');
+      toast.error(t('orgDrawer.toast.codeInvalid'));
       return;
     }
 
     if (formData.contactPerson?.email && !isValidEmail(formData.contactPerson.email)) {
-      toast.error('Invalid email address');
+      toast.error(t('orgDrawer.toast.emailInvalid'));
       return;
     }
 
     if (formData.website && !isValidURL(formData.website)) {
-      toast.error('Invalid website URL');
+      toast.error(t('orgDrawer.toast.urlInvalid'));
       return;
     }
 
@@ -131,7 +133,7 @@ export function OrganizationDrawer({
     } as Organization;
 
     onSave(savedOrg);
-    toast.success(`Organization ${organization ? 'updated' : 'created'} successfully`);
+    toast.success(organization ? t('orgDrawer.toast.updated') : t('orgDrawer.toast.created'));
     onOpenChange(false);
   };
 
@@ -152,7 +154,7 @@ export function OrganizationDrawer({
     
     if (suggestions[field]) {
       setFormData({ ...formData, [field]: suggestions[field] });
-      toast.success(`AI suggested: ${suggestions[field]}`);
+      toast.success(t('orgDrawer.toast.aiSuggestion').replace('{value}', suggestions[field]));
     }
   };
 
@@ -166,13 +168,13 @@ export function OrganizationDrawer({
                 <BreadcrumbItem>
                   <BreadcrumbLink className="flex items-center gap-2">
                     <Building2 className="h-4 w-4" />
-                    Organizations
+                    {t('orgDrawer.breadcrumb.organizations')}
                   </BreadcrumbLink>
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />
                 <BreadcrumbItem>
                   <BreadcrumbLink>
-                    {organization ? 'Edit' : 'New'} Organization
+                    {organization ? t('orgDrawer.breadcrumb.edit') : t('orgDrawer.breadcrumb.new')} {t('sidebar.organizations')}
                   </BreadcrumbLink>
                 </BreadcrumbItem>
               </BreadcrumbList>
@@ -180,10 +182,10 @@ export function OrganizationDrawer({
             <div className="flex items-center justify-between mt-2">
               <div>
                 <SheetTitle>
-                  {organization?.organizationName || 'New Organization'}
+                  {organization?.organizationName || t('orgDrawer.title.new')}
                 </SheetTitle>
                 <SheetDescription>
-                  {organization ? 'Edit organization details and manage hierarchy' : 'Create a new organization entity'}
+                  {organization ? t('orgDrawer.description.edit') : t('orgDrawer.description.new')}
                 </SheetDescription>
               </div>
               <Button
@@ -193,7 +195,7 @@ export function OrganizationDrawer({
                 className="bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200"
               >
                 <Sparkles className="mr-2 h-4 w-4 text-purple-600" />
-                AI Assistant
+                {t('orgDrawer.aiAssistant')}
               </Button>
             </div>
           </SheetHeader>
@@ -203,11 +205,11 @@ export function OrganizationDrawer({
               <TabsList>
                 <TabsTrigger value="details">
                   <Info className="h-4 w-4 mr-2" />
-                  Details
+                  {t('orgDrawer.tabs.details')}
                 </TabsTrigger>
                 <TabsTrigger value="profit-centers">
                   <DollarSign className="h-4 w-4 mr-2" />
-                  Profit Centers
+                  {t('orgDrawer.tabs.profitCenters')}
                   {profitCenters.length > 0 && (
                     <Badge variant="secondary" className="ml-2">
                       {profitCenters.length}
@@ -216,15 +218,15 @@ export function OrganizationDrawer({
                 </TabsTrigger>
                 <TabsTrigger value="financials">
                   <BarChart3 className="h-4 w-4 mr-2" />
-                  Financials
+                  {t('orgDrawer.tabs.financials')}
                 </TabsTrigger>
                 <TabsTrigger value="documents">
                   <FileText className="h-4 w-4 mr-2" />
-                  Documents
+                  {t('orgDrawer.tabs.documents')}
                 </TabsTrigger>
                 <TabsTrigger value="activity">
                   <Clock className="h-4 w-4 mr-2" />
-                  Activity Log
+                  {t('orgDrawer.tabs.activityLog')}
                 </TabsTrigger>
               </TabsList>
             </div>
@@ -237,9 +239,9 @@ export function OrganizationDrawer({
                       <div className="flex items-start gap-3">
                         <Lightbulb className="h-5 w-5 text-purple-600 mt-0.5" />
                         <div className="flex-1">
-                          <h4 className="text-sm text-purple-900">AI Smart Suggestions</h4>
+                          <h4 className="text-sm text-purple-900">{t('orgDrawer.aiSuggestions.title')}</h4>
                           <p className="text-xs text-purple-700 mt-1">
-                            Click the sparkle icon next to any field to get AI-powered recommendations
+                            {t('orgDrawer.aiSuggestions.description')}
                           </p>
                         </div>
                       </div>
@@ -249,27 +251,27 @@ export function OrganizationDrawer({
                   <div className="space-y-4">
                     <div className="grid gap-4 md:grid-cols-2">
                       <div className="space-y-2">
-                        <Label htmlFor="orgName">Organization Name *</Label>
+                        <Label htmlFor="orgName">{t('orgDrawer.field.orgNameRequired')}</Label>
                         <Input
                           id="orgName"
                           value={formData.organizationName || ''}
                           onChange={(e) =>
                             setFormData({ ...formData, organizationName: e.target.value })
                           }
-                          placeholder="Enter organization name"
+                          placeholder={t('orgDrawer.placeholder.orgName')}
                           className="bg-white"
                         />
                       </div>
 
                       <div className="space-y-2">
-                        <Label htmlFor="legalName">Legal Name</Label>
+                        <Label htmlFor="legalName">{t('orgDrawer.field.legalName')}</Label>
                         <Input
                           id="legalName"
                           value={formData.legalName || ''}
                           onChange={(e) =>
                             setFormData({ ...formData, legalName: e.target.value })
                           }
-                          placeholder="Legal entity name"
+                          placeholder={t('orgDrawer.placeholder.legalName')}
                           className="bg-white"
                         />
                       </div>
@@ -278,7 +280,7 @@ export function OrganizationDrawer({
                     <div className="grid gap-4 md:grid-cols-2">
                       <div className="space-y-2">
                         <Label htmlFor="code" className="flex items-center justify-between">
-                          <span>Organization Code</span>
+                          <span>{t('orgDrawer.field.orgCode')}</span>
                           {showAISuggestions && (
                             <Button
                               type="button"
@@ -288,7 +290,7 @@ export function OrganizationDrawer({
                               className="h-6 px-2 text-xs text-purple-600"
                             >
                               <Sparkles className="h-3 w-3 mr-1" />
-                              Suggest
+                              {t('orgDrawer.aiSuggest.button')}
                             </Button>
                           )}
                         </Label>
@@ -298,13 +300,13 @@ export function OrganizationDrawer({
                           onChange={(e) =>
                             setFormData({ ...formData, organizationCode: e.target.value })
                           }
-                          placeholder="ORG-CODE"
+                          placeholder={t('orgDrawer.placeholder.orgCode')}
                           className="bg-white"
                         />
                       </div>
 
                       <div className="space-y-2">
-                        <Label htmlFor="type">Organization Type</Label>
+                        <Label htmlFor="type">{t('orgDrawer.field.orgType')}</Label>
                         <Select
                           value={formData.organizationType || ''}
                           onValueChange={(value: any) =>
@@ -312,14 +314,14 @@ export function OrganizationDrawer({
                           }
                         >
                           <SelectTrigger id="type">
-                            <SelectValue placeholder="Select type" />
+                            <SelectValue placeholder={t('orgDrawer.placeholder.selectType')} />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="Private">Private</SelectItem>
-                            <SelectItem value="Public">Public</SelectItem>
-                            <SelectItem value="Government">Government</SelectItem>
-                            <SelectItem value="NPO">NPO</SelectItem>
-                            <SelectItem value="Joint Venture">Joint Venture</SelectItem>
+                            <SelectItem value="Private">{t('orgDrawer.type.private')}</SelectItem>
+                            <SelectItem value="Public">{t('orgDrawer.type.public')}</SelectItem>
+                            <SelectItem value="Government">{t('orgDrawer.type.government')}</SelectItem>
+                            <SelectItem value="NPO">{t('orgDrawer.type.npo')}</SelectItem>
+                            <SelectItem value="Joint Venture">{t('orgDrawer.type.jointVenture')}</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -329,7 +331,7 @@ export function OrganizationDrawer({
 
                     <div className="grid gap-4 md:grid-cols-3">
                       <div className="space-y-2">
-                        <Label htmlFor="country">Country *</Label>
+                        <Label htmlFor="country">{t('orgDrawer.field.countryRequired')}</Label>
                         <Select
                           value={formData.countryId || ''}
                           onValueChange={(value) =>
@@ -337,7 +339,7 @@ export function OrganizationDrawer({
                           }
                         >
                           <SelectTrigger id="country">
-                            <SelectValue placeholder="Select country" />
+                            <SelectValue placeholder={t('orgDrawer.placeholder.selectCountry')} />
                           </SelectTrigger>
                           <SelectContent>
                             {mockCountries.map((country) => (
@@ -350,7 +352,7 @@ export function OrganizationDrawer({
                       </div>
 
                       <div className="space-y-2">
-                        <Label htmlFor="state">State / Province</Label>
+                        <Label htmlFor="state">{t('orgDrawer.field.stateProvince')}</Label>
                         <Select
                           value={formData.stateId || ''}
                           onValueChange={(value) =>
@@ -358,7 +360,7 @@ export function OrganizationDrawer({
                           }
                         >
                           <SelectTrigger id="state">
-                            <SelectValue placeholder="Select state" />
+                            <SelectValue placeholder={t('orgDrawer.placeholder.selectState')} />
                           </SelectTrigger>
                           <SelectContent>
                             {mockStates
@@ -373,7 +375,7 @@ export function OrganizationDrawer({
                       </div>
 
                       <div className="space-y-2">
-                        <Label htmlFor="city">City</Label>
+                        <Label htmlFor="city">{t('orgDrawer.field.city')}</Label>
                         <Select
                           value={formData.cityId || ''}
                           onValueChange={(value) =>
@@ -381,7 +383,7 @@ export function OrganizationDrawer({
                           }
                         >
                           <SelectTrigger id="city">
-                            <SelectValue placeholder="Select city" />
+                            <SelectValue placeholder={t('orgDrawer.placeholder.selectCity')} />
                           </SelectTrigger>
                           <SelectContent>
                             {mockCities
@@ -398,26 +400,26 @@ export function OrganizationDrawer({
 
                     <div className="grid gap-4 md:grid-cols-2">
                       <div className="space-y-2">
-                        <Label htmlFor="address1">Address Line 1</Label>
+                        <Label htmlFor="address1">{t('orgDrawer.field.address1')}</Label>
                         <Input
                           id="address1"
                           value={formData.addressLine1 || ''}
                           onChange={(e) =>
                             setFormData({ ...formData, addressLine1: e.target.value })
                           }
-                          placeholder="Street address"
+                          placeholder={t('orgDrawer.placeholder.streetAddress')}
                         />
                       </div>
 
                       <div className="space-y-2">
-                        <Label htmlFor="address2">Address Line 2</Label>
+                        <Label htmlFor="address2">{t('orgDrawer.field.address2')}</Label>
                         <Input
                           id="address2"
                           value={formData.addressLine2 || ''}
                           onChange={(e) =>
                             setFormData({ ...formData, addressLine2: e.target.value })
                           }
-                          placeholder="Building, floor, etc."
+                          placeholder={t('orgDrawer.placeholder.buildingFloor')}
                         />
                       </div>
                     </div>
@@ -425,7 +427,7 @@ export function OrganizationDrawer({
                     <div className="grid gap-4 md:grid-cols-3">
                       <div className="space-y-2">
                         <Label htmlFor="industry" className="flex items-center justify-between">
-                          <span>Industry</span>
+                          <span>{t('orgDrawer.field.industry')}</span>
                           {showAISuggestions && (
                             <Button
                               type="button"
@@ -435,7 +437,7 @@ export function OrganizationDrawer({
                               className="h-6 px-2 text-xs text-purple-600"
                             >
                               <Sparkles className="h-3 w-3 mr-1" />
-                              Suggest
+                              {t('orgDrawer.aiSuggest.button')}
                             </Button>
                           )}
                         </Label>
@@ -445,14 +447,14 @@ export function OrganizationDrawer({
                           onChange={(e) =>
                             setFormData({ ...formData, industry: e.target.value })
                           }
-                          placeholder="e.g., Technology"
+                          placeholder={t('orgDrawer.placeholder.industry')}
                           className="bg-white"
                         />
                       </div>
 
                       <div className="space-y-2">
                         <Label htmlFor="currency" className="flex items-center justify-between">
-                          <span>Currency</span>
+                          <span>{t('orgDrawer.field.currency')}</span>
                           {showAISuggestions && (
                             <Button
                               type="button"
@@ -462,7 +464,7 @@ export function OrganizationDrawer({
                               className="h-6 px-2 text-xs text-purple-600"
                             >
                               <Sparkles className="h-3 w-3 mr-1" />
-                              Suggest
+                              {t('orgDrawer.aiSuggest.button')}
                             </Button>
                           )}
                         </Label>
@@ -473,19 +475,19 @@ export function OrganizationDrawer({
                           }
                         >
                           <SelectTrigger id="currency" className="bg-white">
-                            <SelectValue placeholder="Select currency" />
+                            <SelectValue placeholder={t('orgDrawer.placeholder.selectCurrency')} />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="GBP">GBP</SelectItem>
-                            <SelectItem value="USD">USD</SelectItem>
-                            <SelectItem value="EUR">EUR</SelectItem>
-                            <SelectItem value="INR">INR</SelectItem>
+                            <SelectItem value="GBP">{t('orgDrawer.currency.gbp')}</SelectItem>
+                            <SelectItem value="USD">{t('orgDrawer.currency.usd')}</SelectItem>
+                            <SelectItem value="EUR">{t('orgDrawer.currency.eur')}</SelectItem>
+                            <SelectItem value="INR">{t('orgDrawer.currency.inr')}</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
 
                       <div className="space-y-2">
-                        <Label htmlFor="status">Status</Label>
+                        <Label htmlFor="status">{t('orgDrawer.field.status')}</Label>
                         <Select
                           value={formData.status || ''}
                           onValueChange={(value: any) =>
@@ -493,12 +495,12 @@ export function OrganizationDrawer({
                           }
                         >
                           <SelectTrigger id="status">
-                            <SelectValue placeholder="Select status" />
+                            <SelectValue placeholder={t('orgDrawer.placeholder.selectStatus')} />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="Active">Active</SelectItem>
-                            <SelectItem value="Inactive">Inactive</SelectItem>
-                            <SelectItem value="Pending Approval">Pending Approval</SelectItem>
+                            <SelectItem value="Active">{t('orgDrawer.status.active')}</SelectItem>
+                            <SelectItem value="Inactive">{t('orgDrawer.status.inactive')}</SelectItem>
+                            <SelectItem value="Pending Approval">{t('orgDrawer.status.pendingApproval')}</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -507,10 +509,10 @@ export function OrganizationDrawer({
                     <Separator />
 
                     <div className="space-y-2">
-                      <Label>Contact Person</Label>
+                      <Label>{t('orgDrawer.field.contactPerson')}</Label>
                       <div className="grid gap-4 md:grid-cols-3">
                         <Input
-                          placeholder="Name"
+                          placeholder={t('orgDrawer.placeholder.name')}
                           value={formData.contactPerson?.name || ''}
                           onChange={(e) =>
                             setFormData({
@@ -520,7 +522,7 @@ export function OrganizationDrawer({
                           }
                         />
                         <Input
-                          placeholder="Email"
+                          placeholder={t('orgDrawer.placeholder.email')}
                           type="email"
                           value={formData.contactPerson?.email || ''}
                           onChange={(e) =>
@@ -531,7 +533,7 @@ export function OrganizationDrawer({
                           }
                         />
                         <Input
-                          placeholder="Phone"
+                          placeholder={t('orgDrawer.placeholder.phone')}
                           value={formData.contactPerson?.phone || ''}
                           onChange={(e) =>
                             setFormData({
@@ -549,29 +551,29 @@ export function OrganizationDrawer({
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
                       <p className="text-sm text-neutral-600">
-                        Click on a Profit Center to view its Cost Centers
+                        {t('orgDrawer.profitCenters.description')}
                       </p>
                       <Button size="sm">
                         <DollarSign className="mr-2 h-4 w-4" />
-                        Add Profit Center
+                        {t('orgDrawer.profitCenters.addButton')}
                       </Button>
                     </div>
 
                     {profitCenters.length === 0 ? (
                       <div className="flex flex-col items-center justify-center py-12 text-center">
                         <DollarSign className="h-12 w-12 text-neutral-300 mb-3" />
-                        <p className="text-neutral-600">No Profit Centers yet.</p>
-                        <p className="text-sm text-neutral-500">Start by adding one.</p>
+                        <p className="text-neutral-600">{t('orgDrawer.profitCenters.empty.title')}</p>
+                        <p className="text-sm text-neutral-500">{t('orgDrawer.profitCenters.empty.subtitle')}</p>
                       </div>
                     ) : (
                       <Table>
                         <TableHeader>
                           <TableRow>
-                            <TableHead>Name</TableHead>
-                            <TableHead>Code</TableHead>
-                            <TableHead>Currency</TableHead>
-                            <TableHead>Method</TableHead>
-                            <TableHead>Status</TableHead>
+                            <TableHead>{t('orgDrawer.profitCenters.table.name')}</TableHead>
+                            <TableHead>{t('orgDrawer.profitCenters.table.code')}</TableHead>
+                            <TableHead>{t('orgDrawer.profitCenters.table.currency')}</TableHead>
+                            <TableHead>{t('orgDrawer.profitCenters.table.method')}</TableHead>
+                            <TableHead>{t('orgDrawer.profitCenters.table.status')}</TableHead>
                             <TableHead className="w-12"></TableHead>
                           </TableRow>
                         </TableHeader>
@@ -589,7 +591,7 @@ export function OrganizationDrawer({
                                 <Badge variant="outline">{pc.costingMethod}</Badge>
                               </TableCell>
                               <TableCell>
-                                <Badge>{pc.status}</Badge>
+                                <Badge>{t(getStatusTranslationKey(pc.status))}</Badge>
                               </TableCell>
                               <TableCell>
                                 <ChevronRight className="h-4 w-4 text-neutral-400" />
@@ -605,15 +607,15 @@ export function OrganizationDrawer({
                 <TabsContent value="financials" className="mt-0 space-y-4">
                   <div className="grid gap-4 md:grid-cols-2">
                     <div className="space-y-2">
-                      <Label>Tax Identifiers</Label>
-                      <Input placeholder="GST Number" />
-                      <Input placeholder="VAT Number" />
-                      <Input placeholder="PAN Number" />
+                      <Label>{t('orgDrawer.financials.taxIds')}</Label>
+                      <Input placeholder={t('orgDrawer.financials.gst')} />
+                      <Input placeholder={t('orgDrawer.financials.vat')} />
+                      <Input placeholder={t('orgDrawer.financials.pan')} />
                     </div>
                     <div className="space-y-2">
-                      <Label>Financial Year</Label>
-                      <Input type="date" placeholder="Start Date" />
-                      <Input type="date" placeholder="End Date" />
+                      <Label>{t('orgDrawer.financials.financialYear')}</Label>
+                      <Input type="date" placeholder={t('orgDrawer.financials.startDate')} />
+                      <Input type="date" placeholder={t('orgDrawer.financials.endDate')} />
                     </div>
                   </div>
                 </TabsContent>
@@ -621,9 +623,9 @@ export function OrganizationDrawer({
                 <TabsContent value="documents" className="mt-0">
                   <div className="flex flex-col items-center justify-center py-12 text-center">
                     <FileText className="h-12 w-12 text-neutral-300 mb-3" />
-                    <p className="text-neutral-600">No documents uploaded yet.</p>
+                    <p className="text-neutral-600">{t('orgDrawer.documents.empty.title')}</p>
                     <Button variant="outline" className="mt-4">
-                      Upload Document
+                      {t('orgDrawer.documents.uploadButton')}
                     </Button>
                   </div>
                 </TabsContent>
@@ -636,7 +638,7 @@ export function OrganizationDrawer({
                           <Clock className="h-4 w-4 text-neutral-400 mt-0.5" />
                           <div className="flex-1">
                             <p className="text-sm">
-                              <span className="text-neutral-900">Last modified by {organization.lastModifiedBy}</span>
+                              <span className="text-neutral-900">{t('orgDrawer.activity.lastModified').replace('{name}', organization.lastModifiedBy)}</span>
                             </p>
                             <p className="text-xs text-neutral-500">{formatDate(organization.lastModifiedOn)}</p>
                           </div>
@@ -645,7 +647,7 @@ export function OrganizationDrawer({
                           <Clock className="h-4 w-4 text-neutral-400 mt-0.5" />
                           <div className="flex-1">
                             <p className="text-sm">
-                              <span className="text-neutral-900">Created by {organization.createdBy}</span>
+                              <span className="text-neutral-900">{t('orgDrawer.activity.created').replace('{name}', organization.createdBy)}</span>
                             </p>
                             <p className="text-xs text-neutral-500">{formatDate(organization.createdOn)}</p>
                           </div>
@@ -660,14 +662,14 @@ export function OrganizationDrawer({
 
           <div className="border-t px-6 py-4 bg-gradient-to-r from-blue-50 to-indigo-50 flex items-center justify-between">
             <Button variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+              {t('orgDrawer.buttons.cancel')}
             </Button>
             <div className="flex gap-2">
               <Button variant="outline" onClick={handleSave}>
-                Save & New
+                {t('orgDrawer.buttons.saveNew')}
               </Button>
               <Button onClick={handleSave} className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700">
-                Save & Close
+                {t('orgDrawer.buttons.saveClose')}
               </Button>
             </div>
           </div>

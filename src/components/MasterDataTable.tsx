@@ -20,9 +20,10 @@ import {
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
 import { Checkbox } from './ui/checkbox';
-import { getStatusVariant, exportToJSON, filterBySearch } from '../lib/utils';
+import { getStatusVariant, exportToJSON, filterBySearch, getStatusTranslationKey } from '../lib/utils';
 import { toast } from 'sonner@2.0.3';
 import { LucideIcon } from 'lucide-react';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface Column<T> {
   key: keyof T | string;
@@ -65,6 +66,7 @@ export function MasterDataTable<T extends { id: string; status?: string }>({
   exportFilename,
   microDashboardConfig,
 }: MasterDataTableProps<T>) {
+  const { t } = useLanguage();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [showAIInsights, setShowAIInsights] = useState(false);
@@ -76,11 +78,11 @@ export function MasterDataTable<T extends { id: string; status?: string }>({
       ? data.filter(item => selectedIds.includes(item.id))
       : data;
     exportToJSON(exportData, exportFilename);
-    toast.success(`Exported ${exportData.length} records`);
+    toast.success(`${t('message.exportSuccess')} - ${exportData.length} ${t('table.records')}`);
   };
 
   const handleImport = () => {
-    toast.success('Import initiated - Pending approval (Maker-Checker)');
+    toast.success(t('message.importSuccess'));
   };
 
   const handleDownloadTemplate = () => {
@@ -98,7 +100,7 @@ export function MasterDataTable<T extends { id: string; status?: string }>({
     document.body.removeChild(link);
     window.URL.revokeObjectURL(url);
     
-    toast.success(`Template downloaded: ${exportFilename}-template.csv`);
+    toast.success(t('toast.templateDownloaded').replace('{filename}', `${exportFilename}-template.csv`));
   };
 
   const toggleSelectAll = () => {
@@ -130,26 +132,26 @@ export function MasterDataTable<T extends { id: string; status?: string }>({
   // Default stats if no custom config provided
   const defaultStats = [
     {
-      label: `Total ${title}`,
+      label: `${t('table.total')} ${title}`,
       value: data.length,
       icon: Icon,
       trend: { value: 5, isPositive: true },
       color: 'blue' as const,
     },
     {
-      label: 'Active',
+      label: t('status.active'),
       value: activeCount,
       icon: CheckCircle,
       color: 'green' as const,
     },
     {
-      label: 'Inactive',
+      label: t('status.inactive'),
       value: inactiveCount,
       icon: AlertTriangle,
       color: 'orange' as const,
     },
     {
-      label: 'This Month',
+      label: t('dashboard.thisMonth'),
       value: Math.floor(data.length * 0.15),
       icon: Activity,
       trend: { value: 8, isPositive: true },
@@ -178,29 +180,29 @@ export function MasterDataTable<T extends { id: string; status?: string }>({
               size="sm"
               onClick={() => {
                 setShowAIInsights(!showAIInsights);
-                toast.success(showAIInsights ? 'AI Insights hidden' : 'AI Insights enabled');
+                toast.success(t(showAIInsights ? 'toast.aiInsightsHidden' : 'toast.aiInsightsEnabled'));
               }}
               className="bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200 hover:from-purple-100 hover:to-pink-100"
             >
               <Sparkles className="mr-2 h-4 w-4 text-purple-600" />
-              AI Insights
+              {t('action.aiInsights')}
             </Button>
             <Button variant="outline" size="sm" onClick={handleDownloadTemplate}>
               <FileSpreadsheet className="mr-2 h-4 w-4" />
-              Template
+              {t('action.template')}
             </Button>
             <Button variant="outline" size="sm" onClick={handleImport}>
               <Upload className="mr-2 h-4 w-4" />
-              Import
+              {t('action.import')}
             </Button>
             <Button variant="outline" size="sm" onClick={handleExport}>
               <Download className="mr-2 h-4 w-4" />
-              Export
+              {t('action.export')}
             </Button>
             {onAdd && (
               <Button onClick={onAdd} className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700">
                 <Plus className="mr-2 h-4 w-4" />
-                Add New
+                {t('action.addNew')}
               </Button>
             )}
           </div>
@@ -213,10 +215,10 @@ export function MasterDataTable<T extends { id: string; status?: string }>({
             <div className="flex items-start gap-3">
               <Sparkles className="h-5 w-5 text-purple-600 mt-0.5" />
               <div className="flex-1">
-                <h4 className="text-sm text-purple-900">AI Data Insights</h4>
+                <h4 className="text-sm text-purple-900">{t('ai.dataInsights')}</h4>
                 <p className="text-xs text-purple-700 mt-1">
-                  {data.length} total records • {filteredData.length} matching search • {selectedIds.length} selected
-                  {data.length > 0 && ` • Data quality: ${Math.floor(Math.random() * 15 + 85)}%`}
+                  {data.length} {t('ai.totalRecords')} • {filteredData.length} {t('ai.matchingSearch')} • {selectedIds.length} {t('ai.selected')}
+                  {data.length > 0 && ` • ${t('ai.dataQuality')}: ${Math.floor(Math.random() * 15 + 85)}%`}
                 </p>
               </div>
             </div>
@@ -227,7 +229,7 @@ export function MasterDataTable<T extends { id: string; status?: string }>({
           <div className="relative flex-1 max-w-md">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
             <Input
-              placeholder={`Search ${title.toLowerCase()}...`}
+              placeholder={t('action.searchPlaceholder').replace('{title}', title.toLowerCase())}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-9 bg-white border-neutral-300"
@@ -235,12 +237,12 @@ export function MasterDataTable<T extends { id: string; status?: string }>({
           </div>
           {selectedIds.length > 0 && (
             <Badge variant="secondary" className="bg-blue-100 text-blue-800">
-              {selectedIds.length} selected
+              {t('table.selected').replace('{count}', String(selectedIds.length))}
             </Badge>
           )}
           <Button variant="outline" size="sm">
             <Filter className="mr-2 h-4 w-4" />
-            Filters
+            {t('action.filters')}
           </Button>
         </div>
       </div>
@@ -265,7 +267,7 @@ export function MasterDataTable<T extends { id: string; status?: string }>({
             {filteredData.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={columns.length + 2} className="h-24 text-center text-neutral-500">
-                  No {title.toLowerCase()} found. Start by adding one.
+                  {t('table.noDataFound').replace('{title}', title.toLowerCase())}
                 </TableCell>
               </TableRow>
             ) : (
@@ -286,7 +288,7 @@ export function MasterDataTable<T extends { id: string; status?: string }>({
                       {column.render
                         ? column.render(item)
                         : column.key === 'status' && item.status
-                        ? <Badge variant={getStatusVariant(item.status)}>{item.status}</Badge>
+                        ? <Badge variant={getStatusVariant(item.status)}>{t(getStatusTranslationKey(item.status))}</Badge>
                         : getValue(item, String(column.key)) || '-'}
                     </TableCell>
                   ))}
@@ -301,7 +303,7 @@ export function MasterDataTable<T extends { id: string; status?: string }>({
                         {onEdit && (
                           <DropdownMenuItem onClick={() => onEdit(item)}>
                             <Edit className="mr-2 h-4 w-4" />
-                            Edit
+                            {t('action.edit')}
                           </DropdownMenuItem>
                         )}
                         {onDelete && (
@@ -312,7 +314,7 @@ export function MasterDataTable<T extends { id: string; status?: string }>({
                               onClick={() => onDelete(item)}
                             >
                               <Trash2 className="mr-2 h-4 w-4" />
-                              Delete
+                              {t('action.delete')}
                             </DropdownMenuItem>
                           </>
                         )}

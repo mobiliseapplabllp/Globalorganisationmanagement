@@ -108,11 +108,13 @@ export function isValidURL(url: string): boolean {
  * Sanitize and validate form data
  * @param data - Form data object
  * @param requiredFields - Array of required field names
+ * @param t - Translation function (optional)
  * @returns Object with validation result and sanitized data
  */
 export function validateFormData(
   data: Record<string, any>,
-  requiredFields: string[]
+  requiredFields: string[],
+  t?: (key: string) => string
 ): {
   isValid: boolean;
   errors: string[];
@@ -124,7 +126,15 @@ export function validateFormData(
   // Check required fields
   for (const field of requiredFields) {
     if (!data[field] || String(data[field]).trim() === '') {
-      errors.push(`${field} is required`);
+      if (t) {
+        // Use translation if available
+        const fieldNameKey = `validation.field.${field}`;
+        const fieldName = t(fieldNameKey) !== fieldNameKey ? t(fieldNameKey) : field;
+        errors.push(t('validation.fieldRequired').replace('{field}', fieldName));
+      } else {
+        // Fallback to English
+        errors.push(`${field} is required`);
+      }
     }
   }
 

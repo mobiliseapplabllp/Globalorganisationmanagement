@@ -5,9 +5,10 @@ import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Search, Download, Filter, X } from 'lucide-react';
-import { getStatusVariant } from '../lib/utils';
+import { getStatusVariant, getStatusTranslationKey } from '../lib/utils';
 import { useState } from 'react';
 import { toast } from 'sonner@2.0.3';
+import { useLanguage } from '../contexts/LanguageContext';
 import { 
   Organization, 
   ProfitCenter, 
@@ -41,6 +42,7 @@ export function DashboardDetailDrawer({
   type,
 }: DashboardDetailDrawerProps) {
   const [searchTerm, setSearchTerm] = useState('');
+  const { t } = useLanguage();
 
   const handleExport = () => {
     try {
@@ -57,7 +59,7 @@ export function DashboardDetailDrawer({
           headers = ['Profit Center Name', 'Code', 'Description', 'Organization', 'Manager', 'Budget', 'Currency', 'Status'];
           break;
         case 'cost-centers':
-          headers = ['Cost Center Name', 'Code', 'Description', 'Type', 'Profit Center', 'Manager', 'Status'];
+          headers = ['Cost Center Name', 'Code', 'Type', 'Profit Center', 'Manager', 'Status'];
           break;
         case 'departments':
           headers = ['Department Name', 'Code', 'Description', 'Division', 'Head', 'Employee Count', 'Status'];
@@ -119,7 +121,6 @@ export function DashboardDetailDrawer({
             row = [
               item.costCenterName || '',
               item.costCenterCode || '',
-              item.description || '',
               item.costCenterType || '',
               item.profitCenterId || '',
               item.managerId || '',
@@ -225,10 +226,10 @@ export function DashboardDetailDrawer({
       link.click();
       document.body.removeChild(link);
       
-      toast.success(`Exported ${filteredData.length} ${type} records to CSV`);
+      toast.success(t('toast.exportCompleted').replace('{count}', String(filteredData.length)).replace('{type}', type));
     } catch (error) {
       console.error('Export error:', error);
-      toast.error('Failed to export data');
+      toast.error(t('toast.exportFailed'));
     }
   };
 
@@ -276,20 +277,20 @@ export function DashboardDetailDrawer({
           <>
             <TableHeader>
               <TableRow>
-                <TableHead>Organization Name</TableHead>
-                <TableHead>Code</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Industry</TableHead>
-                <TableHead>Country</TableHead>
-                <TableHead>Currency</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>{t('org.table.orgName')}</TableHead>
+                <TableHead>{t('table.code')}</TableHead>
+                <TableHead>{t('org.table.type')}</TableHead>
+                <TableHead>{t('org.table.industry')}</TableHead>
+                <TableHead>{t('org.table.country')}</TableHead>
+                <TableHead>{t('org.table.currency')}</TableHead>
+                <TableHead>{t('table.status')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredData.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={7} className="h-24 text-center text-neutral-500">
-                    No organizations found.
+                    {t('table.noDataFound', { title: t('sidebar.organizations').toLowerCase() })}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -309,7 +310,7 @@ export function DashboardDetailDrawer({
                     <TableCell className="text-neutral-600">{item.countryId}</TableCell>
                     <TableCell className="text-neutral-600">{item.currency}</TableCell>
                     <TableCell>
-                      <Badge variant={getStatusVariant(item.status)}>{item.status}</Badge>
+                      <Badge variant={getStatusVariant(item.status)}>{t(getStatusTranslationKey(item.status))}</Badge>
                     </TableCell>
                   </TableRow>
                 ))
@@ -320,22 +321,22 @@ export function DashboardDetailDrawer({
 
       case 'profit-centers':
         return (
-          <>
+          <> 
             <TableHeader>
               <TableRow>
-                <TableHead>Profit Center Name</TableHead>
-                <TableHead>Code</TableHead>
-                <TableHead>Organization</TableHead>
-                <TableHead>Manager</TableHead>
-                <TableHead>Budget</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>{t('table.name')}</TableHead>
+                <TableHead>{t('table.code')}</TableHead>
+                <TableHead>{t('table.organization')}</TableHead>
+                <TableHead>{t('table.manager')}</TableHead>
+                <TableHead>{t('table.budget')}</TableHead>
+                <TableHead>{t('table.status')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredData.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={6} className="h-24 text-center text-neutral-500">
-                    No profit centers found.
+                    {t('table.noDataFound', { title: t('sidebar.profitCenters').toLowerCase() })}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -354,7 +355,7 @@ export function DashboardDetailDrawer({
                       {item.budget ? `${item.currency} ${item.budget.toLocaleString()}` : '-'}
                     </TableCell>
                     <TableCell>
-                      <Badge variant={getStatusVariant(item.status)}>{item.status}</Badge>
+                      <Badge variant={getStatusVariant(item.status)}>{t(getStatusTranslationKey(item.status))}</Badge>
                     </TableCell>
                   </TableRow>
                 ))
@@ -368,19 +369,19 @@ export function DashboardDetailDrawer({
           <>
             <TableHeader>
               <TableRow>
-                <TableHead>Cost Center Name</TableHead>
-                <TableHead>Code</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Profit Center</TableHead>
-                <TableHead>Manager</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>{t('table.name')}</TableHead>
+                <TableHead>{t('table.code')}</TableHead>
+                <TableHead>{t('table.type')}</TableHead>
+                <TableHead>{t('table.profitCenter')}</TableHead>
+                <TableHead>{t('table.manager')}</TableHead>
+                <TableHead>{t('table.status')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredData.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={6} className="h-24 text-center text-neutral-500">
-                    No cost centers found.
+                    {t('table.noDataFound', { title: t('sidebar.costCenters').toLowerCase() })}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -399,7 +400,7 @@ export function DashboardDetailDrawer({
                     <TableCell className="text-neutral-600">{item.profitCenterId}</TableCell>
                     <TableCell className="text-neutral-600">{item.managerId}</TableCell>
                     <TableCell>
-                      <Badge variant={getStatusVariant(item.status)}>{item.status}</Badge>
+                      <Badge variant={getStatusVariant(item.status)}>{t(getStatusTranslationKey(item.status))}</Badge>
                     </TableCell>
                   </TableRow>
                 ))
@@ -413,19 +414,19 @@ export function DashboardDetailDrawer({
           <>
             <TableHeader>
               <TableRow>
-                <TableHead>Department Name</TableHead>
-                <TableHead>Code</TableHead>
-                <TableHead>Division</TableHead>
-                <TableHead>Head</TableHead>
-                <TableHead>Employee Count</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>{t('table.departmentName')}</TableHead>
+                <TableHead>{t('table.code')}</TableHead>
+                <TableHead>{t('table.division')}</TableHead>
+                <TableHead>{t('table.head')}</TableHead>
+                <TableHead>{t('table.employeeCount')}</TableHead>
+                <TableHead>{t('table.status')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredData.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={6} className="h-24 text-center text-neutral-500">
-                    No departments found.
+                    {t('table.noDataFound', { title: t('department.title').toLowerCase() })}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -442,7 +443,7 @@ export function DashboardDetailDrawer({
                     <TableCell className="text-neutral-600">{item.departmentHead || '-'}</TableCell>
                     <TableCell className="text-neutral-600">{item.employeeCount || 0}</TableCell>
                     <TableCell>
-                      <Badge variant={getStatusVariant(item.status)}>{item.status}</Badge>
+                      <Badge variant={getStatusVariant(item.status)}>{t(getStatusTranslationKey(item.status))}</Badge>
                     </TableCell>
                   </TableRow>
                 ))
@@ -456,19 +457,19 @@ export function DashboardDetailDrawer({
           <>
             <TableHeader>
               <TableRow>
-                <TableHead>Designation Name</TableHead>
-                <TableHead>Code</TableHead>
-                <TableHead>Level</TableHead>
-                <TableHead>Department</TableHead>
-                <TableHead>Grade</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>{t('table.name')}</TableHead>
+                <TableHead>{t('table.code')}</TableHead>
+                <TableHead>{t('table.level')}</TableHead>
+                <TableHead>{t('table.department')}</TableHead>
+                <TableHead>{t('table.grade')}</TableHead>
+                <TableHead>{t('table.status')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredData.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={6} className="h-24 text-center text-neutral-500">
-                    No designations found.
+                    {t('table.noDataFound', { title: t('sidebar.designations').toLowerCase() })}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -487,7 +488,7 @@ export function DashboardDetailDrawer({
                     <TableCell className="text-neutral-600">{item.departmentId || '-'}</TableCell>
                     <TableCell className="text-neutral-600">{item.grade || '-'}</TableCell>
                     <TableCell>
-                      <Badge variant={getStatusVariant(item.status)}>{item.status}</Badge>
+                      <Badge variant={getStatusVariant(item.status)}>{t(getStatusTranslationKey(item.status))}</Badge>
                     </TableCell>
                   </TableRow>
                 ))
@@ -501,19 +502,19 @@ export function DashboardDetailDrawer({
           <>
             <TableHeader>
               <TableRow>
-                <TableHead>Business Unit Name</TableHead>
-                <TableHead>Code</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Manager</TableHead>
-                <TableHead>Location</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>{t('table.name')}</TableHead>
+                <TableHead>{t('table.code')}</TableHead>
+                <TableHead>{t('table.type')}</TableHead>
+                <TableHead>{t('table.manager')}</TableHead>
+                <TableHead>{t('table.location')}</TableHead>
+                <TableHead>{t('table.status')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredData.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={6} className="h-24 text-center text-neutral-500">
-                    No business units found.
+                    {t('table.noDataFound', { title: t('sidebar.businessUnits').toLowerCase() })}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -532,7 +533,7 @@ export function DashboardDetailDrawer({
                     <TableCell className="text-neutral-600">{item.managerId || '-'}</TableCell>
                     <TableCell className="text-neutral-600">{item.locationId || '-'}</TableCell>
                     <TableCell>
-                      <Badge variant={getStatusVariant(item.status)}>{item.status}</Badge>
+                      <Badge variant={getStatusVariant(item.status)}>{t(getStatusTranslationKey(item.status))}</Badge>
                     </TableCell>
                   </TableRow>
                 ))
@@ -546,19 +547,19 @@ export function DashboardDetailDrawer({
           <>
             <TableHeader>
               <TableRow>
-                <TableHead>Location Name</TableHead>
-                <TableHead>Code</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>City</TableHead>
-                <TableHead>Address</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>{t('table.locationName')}</TableHead>
+                <TableHead>{t('table.code')}</TableHead>
+                <TableHead>{t('table.type')}</TableHead>
+                <TableHead>{t('table.city')}</TableHead>
+                <TableHead>{t('table.address')}</TableHead>
+                <TableHead>{t('table.status')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredData.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={6} className="h-24 text-center text-neutral-500">
-                    No locations found.
+                    {t('table.noDataFound', { title: t('sidebar.locations').toLowerCase() })}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -577,7 +578,7 @@ export function DashboardDetailDrawer({
                     <TableCell className="text-neutral-600">{item.cityId || '-'}</TableCell>
                     <TableCell className="text-neutral-600">{item.address || '-'}</TableCell>
                     <TableCell>
-                      <Badge variant={getStatusVariant(item.status)}>{item.status}</Badge>
+                      <Badge variant={getStatusVariant(item.status)}>{t(getStatusTranslationKey(item.status))}</Badge>
                     </TableCell>
                   </TableRow>
                 ))
@@ -591,19 +592,19 @@ export function DashboardDetailDrawer({
           <>
             <TableHeader>
               <TableRow>
-                <TableHead>Country Name</TableHead>
-                <TableHead>Code</TableHead>
-                <TableHead>ISO Alpha-2</TableHead>
-                <TableHead>ISO Alpha-3</TableHead>
-                <TableHead>Currency</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>{t('geo.table.countryName')}</TableHead>
+                <TableHead>{t('geo.table.code')}</TableHead>
+                <TableHead>{t('table.isoAlpha2')}</TableHead>
+                <TableHead>{t('table.isoAlpha3')}</TableHead>
+                <TableHead>{t('table.currency')}</TableHead>
+                <TableHead>{t('table.status')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredData.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={6} className="h-24 text-center text-neutral-500">
-                    No countries found.
+                    {t('table.noDataFound', { title: t('sidebar.countries').toLowerCase() })}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -615,7 +616,7 @@ export function DashboardDetailDrawer({
                     <TableCell className="text-neutral-600">{item.isoAlpha3}</TableCell>
                     <TableCell className="text-neutral-600">{item.currency}</TableCell>
                     <TableCell>
-                      <Badge variant={getStatusVariant(item.status)}>{item.status}</Badge>
+                      <Badge variant={getStatusVariant(item.status)}>{t(getStatusTranslationKey(item.status))}</Badge>
                     </TableCell>
                   </TableRow>
                 ))
@@ -661,25 +662,25 @@ export function DashboardDetailDrawer({
             <div className="relative flex-1 max-w-md">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
               <Input
-                placeholder="Search..."
+                placeholder={t('action.search') + '...'}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-9"
-                aria-label="Search records"
+                aria-label={t('aria.searchRecords')}
               />
             </div>
             <div className="flex items-center gap-2">
               <Badge variant="secondary" aria-live="polite">
-                {filteredData.length} of {data.length} records
+                {filteredData.length} {t('table.of')} {data.length} {t('table.records')}
               </Badge>
               <Button 
                 variant="outline" 
                 size="sm" 
                 onClick={handleExport}
-                aria-label="Download data"
+                aria-label={t('aria.downloadData')}
               >
                 <Download className="mr-2 h-4 w-4" />
-                Export
+                {t('action.export')}
               </Button>
             </div>
           </div>

@@ -16,10 +16,11 @@ import {
   BreadcrumbSeparator,
 } from './ui/breadcrumb';
 import { Building2, DollarSign, Briefcase, Info, Wallet, Clock } from 'lucide-react';
-import { getStatusVariant, generateId } from '../lib/utils';
+import { getStatusVariant, generateId, getStatusTranslationKey } from '../lib/utils';
 import { toast } from 'sonner@2.0.3';
 import { sanitizeInput, isValidCode, validateFormData } from '../lib/securityUtils';
 import { mockUsers } from '../lib/mockData';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface CostCenterDrawerProps {
   open: boolean;
@@ -36,6 +37,7 @@ export function CostCenterDrawer({
   profitCenterId,
   onSave,
 }: CostCenterDrawerProps) {
+  const { t } = useLanguage();
   const [formData, setFormData] = useState<Partial<CostCenter>>({});
 
   useEffect(() => {
@@ -54,7 +56,7 @@ export function CostCenterDrawer({
 
   const handleSave = () => {
     // Validate required fields
-    const validation = validateFormData(formData, ['costCenterName', 'code', 'profitCenterId', 'function']);
+    const validation = validateFormData(formData, ['costCenterName', 'code', 'profitCenterId', 'function'], t);
     
     if (!validation.isValid) {
       validation.errors.forEach(error => toast.error(error));
@@ -63,7 +65,7 @@ export function CostCenterDrawer({
 
     // Additional validation
     if (formData.code && !isValidCode(formData.code)) {
-      toast.error('Cost Center code must be alphanumeric (2-20 characters)');
+      toast.error(t('toast.codeInvalid'));
       return;
     }
 
@@ -92,13 +94,18 @@ export function CostCenterDrawer({
     if (onSave) {
       onSave(savedCostCenter);
     }
-    toast.success(`Cost Center ${costCenter ? 'updated' : 'created'} successfully`);
+    toast.success(t(costCenter ? 'toast.costCenterUpdated' : 'toast.costCenterCreated'));
     onOpenChange(false);
   };
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-[80vw] p-0 flex flex-col" side="right">
+      <SheetContent 
+        className="w-[80vw] p-0 flex flex-col" 
+        side="right"
+        aria-labelledby="cost-center-drawer-title"
+        aria-describedby="cost-center-drawer-description"
+      >
         <SheetHeader className="px-6 py-3 border-b bg-gradient-to-r from-purple-50 to-pink-50">
           <Breadcrumb>
             <BreadcrumbList>
@@ -126,17 +133,17 @@ export function CostCenterDrawer({
           </Breadcrumb>
           <div className="flex items-center justify-between mt-2">
             <div>
-              <SheetTitle>
-                {costCenter?.costCenterName || 'Cost Center'}
+              <SheetTitle id="cost-center-drawer-title">
+                {costCenter?.costCenterName || t('ccDrawer.title')}
               </SheetTitle>
-              <SheetDescription>
-                View cost center details, budget allocation, and expense tracking
+              <SheetDescription id="cost-center-drawer-description">
+                {costCenter ? t('ccDrawer.editDescription') : t('ccDrawer.createDescription')}
               </SheetDescription>
             </div>
             {costCenter && (
               <div className="flex items-center gap-2">
                 <Badge variant="outline">{costCenter.code}</Badge>
-                <Badge variant={getStatusVariant(costCenter.status)}>{costCenter.status}</Badge>
+                <Badge variant={getStatusVariant(costCenter.status)}>{t(getStatusTranslationKey(costCenter.status))}</Badge>
               </div>
             )}
           </div>

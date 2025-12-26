@@ -17,6 +17,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "./sheet";
+import { VisuallyHidden } from "./visually-hidden";
 import { Skeleton } from "./skeleton";
 import {
   Tooltip,
@@ -195,9 +196,13 @@ function Sidebar({
           }
           side={side}
         >
-          <SheetHeader className="sr-only">
-            <SheetTitle>Sidebar</SheetTitle>
-            <SheetDescription>Displays the mobile sidebar.</SheetDescription>
+          <SheetHeader>
+            <VisuallyHidden>
+              <SheetTitle>Sidebar</SheetTitle>
+            </VisuallyHidden>
+            <VisuallyHidden>
+              <SheetDescription>Displays the mobile sidebar.</SheetDescription>
+            </VisuallyHidden>
           </SheetHeader>
           <div className="flex h-full w-full flex-col">{children}</div>
         </SheetContent>

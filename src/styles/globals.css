@@ -188,6 +188,59 @@ html {
   font-size: var(--font-size);
 }
 
+/* RTL Support */
+[dir="rtl"] {
+  direction: rtl;
+}
+
+[dir="rtl"] .rtl\:mirror {
+  transform: scaleX(-1);
+}
+
+/* RTL text alignment */
+[dir="rtl"] .text-left {
+  text-align: right;
+}
+
+[dir="rtl"] .text-right {
+  text-align: left;
+}
+
+/* RTL margins and padding */
+[dir="rtl"] .ml-auto {
+  margin-right: auto;
+  margin-left: initial;
+}
+
+[dir="rtl"] .mr-auto {
+  margin-left: auto;
+  margin-right: initial;
+}
+
+/* RTL for specific components */
+[dir="rtl"] .sidebar {
+  right: 0;
+  left: auto;
+}
+
+[dir="rtl"] .dropdown-content {
+  right: auto;
+  left: 0;
+}
+
+/* Hebrew and Arabic font support */
+.font-arabic, [lang="ar"], [lang="he"] {
+  font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+}
+
+[lang="ar"] {
+  font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+}
+
+[lang="he"] {
+  font-family: 'Segoe UI', 'Arial Hebrew', Arial, sans-serif;
+}
+
 /* Fix for browser autofill dark background issue */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,

@@ -33,8 +33,11 @@ import {
 import { toast } from 'sonner@2.0.3';
 import { DashboardDetailDrawer } from './DashboardDetailDrawer';
 import { AnalyticsDrawer } from './AnalyticsDrawer';
+import { useLanguage } from '../contexts/LanguageContext';
 
 export function Dashboard() {
+  const { t } = useLanguage();
+  
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [analyticsOpen, setAnalyticsOpen] = useState(false);
   const [drawerConfig, setDrawerConfig] = useState<{
@@ -48,70 +51,70 @@ export function Dashboard() {
     switch (cardType) {
       case 'organizations':
         setDrawerConfig({
-          title: 'Organizations',
-          description: `Viewing all ${mockOrganizations.length} organizations in the system`,
+          title: t('dashboard.organizations'),
+          description: `${t('dashboard.viewDetails')} ${mockOrganizations.length} ${t('dashboard.organizations').toLowerCase()}`,
           data: mockOrganizations,
           type: 'organizations',
         });
         break;
       case 'profit-centers':
         setDrawerConfig({
-          title: 'Profit Centers',
-          description: `Viewing all ${mockProfitCenters.length} profit centers across organizations`,
+          title: t('dashboard.profitCenters'),
+          description: `${t('dashboard.viewDetails')} ${mockProfitCenters.length} ${t('dashboard.profitCenters').toLowerCase()}`,
           data: mockProfitCenters,
           type: 'profit-centers',
         });
         break;
       case 'cost-centers':
         setDrawerConfig({
-          title: 'Cost Centers',
-          description: `Viewing all ${mockCostCenters.length} cost centers in the hierarchy`,
+          title: t('dashboard.costCenters'),
+          description: `${t('dashboard.viewDetails')} ${mockCostCenters.length} ${t('dashboard.costCenters').toLowerCase()}`,
           data: mockCostCenters,
           type: 'cost-centers',
         });
         break;
       case 'departments':
         setDrawerConfig({
-          title: 'Departments',
-          description: `Viewing all ${mockDepartments.length} departments across the organization`,
+          title: t('dashboard.departments'),
+          description: `${t('dashboard.viewDetails')} ${mockDepartments.length} ${t('dashboard.departments').toLowerCase()}`,
           data: mockDepartments,
           type: 'departments',
         });
         break;
       case 'designations':
         setDrawerConfig({
-          title: 'Designations',
-          description: `Viewing all ${mockDesignations.length} job designations`,
+          title: t('dashboard.designations'),
+          description: `${t('dashboard.viewDetails')} ${mockDesignations.length} ${t('dashboard.designations').toLowerCase()}`,
           data: mockDesignations,
           type: 'designations',
         });
         break;
       case 'business-units':
         setDrawerConfig({
-          title: 'Business Units',
-          description: `Viewing all ${mockBusinessUnits.length} business units`,
+          title: t('dashboard.businessUnits'),
+          description: `${t('dashboard.viewDetails')} ${mockBusinessUnits.length} ${t('dashboard.businessUnits').toLowerCase()}`,
           data: mockBusinessUnits,
           type: 'business-units',
         });
         break;
       case 'locations':
         setDrawerConfig({
-          title: 'Locations',
-          description: `Viewing all ${mockLocations.length} physical locations`,
+          title: t('dashboard.locations'),
+          description: `${t('dashboard.viewDetails')} ${mockLocations.length} ${t('dashboard.locations').toLowerCase()}`,
           data: mockLocations,
           type: 'locations',
         });
         break;
       case 'countries':
         setDrawerConfig({
-          title: 'Countries',
-          description: `Viewing all ${mockCountries.length} countries in geographic master data`,
+          title: t('dashboard.countries'),
+          description: t('dashboard.countriesDesc', { count: mockCountries.length }),
           data: mockCountries,
           type: 'countries',
         });
         break;
       case 'pending-approvals':
-        toast.info('Opening Pending Approvals workflow');
+        toast.info(t('toast.openingPendingApprovals'));
         return;
       default:
         return;
@@ -120,7 +123,7 @@ export function Dashboard() {
   };
   const stats = [
     {
-      title: 'Organizations',
+      title: t('dashboard.organizations'),
       value: mockOrganizations.length,
       icon: Building2,
       change: '+2',
@@ -130,7 +133,7 @@ export function Dashboard() {
       type: 'organizations' as const,
     },
     {
-      title: 'Profit Centers',
+      title: t('dashboard.profitCenters'),
       value: mockProfitCenters.length,
       icon: DollarSign,
       change: '+3',
@@ -140,7 +143,7 @@ export function Dashboard() {
       type: 'profit-centers' as const,
     },
     {
-      title: 'Cost Centers',
+      title: t('dashboard.costCenters'),
       value: mockCostCenters.length,
       icon: Briefcase,
       change: '+1',
@@ -150,7 +153,7 @@ export function Dashboard() {
       type: 'cost-centers' as const,
     },
     {
-      title: 'Departments',
+      title: t('dashboard.departments'),
       value: mockDepartments.length,
       icon: Users,
       change: '0',
@@ -163,7 +166,7 @@ export function Dashboard() {
 
   const additionalStats = [
     {
-      title: 'Designations',
+      title: t('dashboard.designations'),
       value: mockDesignations.length,
       icon: Award,
       change: '+2',
@@ -173,7 +176,7 @@ export function Dashboard() {
       type: 'designations' as const,
     },
     {
-      title: 'Business Units',
+      title: t('dashboard.businessUnits'),
       value: mockBusinessUnits.length,
       icon: Briefcase,
       change: '+1',
@@ -183,7 +186,7 @@ export function Dashboard() {
       type: 'business-units' as const,
     },
     {
-      title: 'Locations',
+      title: t('dashboard.locations'),
       value: mockLocations.length,
       icon: MapPin,
       change: '+4',
@@ -193,7 +196,7 @@ export function Dashboard() {
       type: 'locations' as const,
     },
     {
-      title: 'Countries',
+      title: t('dashboard.countries'),
       value: mockCountries.length,
       icon: Globe,
       change: '0',
@@ -206,23 +209,23 @@ export function Dashboard() {
 
   const recentActivity = [
     {
-      action: 'Organization updated',
+      action: t('dashboard.organizationUpdated'),
       entity: 'MOBILISE APP LAB LIMITED',
-      user: 'John Smith',
+      user: t('user.johnSmith'),
       time: '2 hours ago',
       status: 'completed',
     },
     {
-      action: 'Profit Center created',
-      entity: 'UK Sales & Marketing',
-      user: 'Emma Williams',
+      action: t('dashboard.profitCenterCreated'),
+      entity: t('activity.ukSalesMarketing'),
+      user: t('user.emmaWilliams'),
       time: '5 hours ago',
       status: 'completed',
     },
     {
-      action: 'Cost Center approval pending',
-      entity: 'Marketing Operations',
-      user: 'Sarah Johnson',
+      action: t('dashboard.costCenterApprovalPending'),
+      entity: t('activity.marketingOperations'),
+      user: t('user.sarahJohnson'),
       time: '1 day ago',
       status: 'pending',
     },
@@ -234,10 +237,10 @@ export function Dashboard() {
         <div>
           <h2 className="text-neutral-900 mb-2 flex items-center gap-2">
             <Activity className="h-6 w-6 text-blue-600" />
-            Organization Master Dashboard
+            {t('dashboard.title')}
           </h2>
           <p className="text-sm text-neutral-600">
-            Overview of your organizational hierarchy and master data
+            {t('dashboard.subtitle')}
           </p>
         </div>
         <div className="flex gap-2">
@@ -248,7 +251,7 @@ export function Dashboard() {
             className="bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200"
           >
             <Sparkles className="mr-2 h-4 w-4 text-purple-600" />
-            AI Insights
+            {t('analytics.aiInsights')}
           </Button>
           <Button 
             variant="outline" 
@@ -256,7 +259,7 @@ export function Dashboard() {
             onClick={() => setAnalyticsOpen(true)}
           >
             <BarChart3 className="mr-2 h-4 w-4" />
-            Analytics
+            {t('analytics.title')}
           </Button>
         </div>
       </div>
@@ -303,7 +306,7 @@ export function Dashboard() {
                   >
                     {stat.change}
                   </span>{' '}
-                  from last month
+                  {t('dashboard.fromLastMonth')}
                 </p>
               </CardContent>
             </Card>
@@ -353,7 +356,7 @@ export function Dashboard() {
                   >
                     {stat.change}
                   </span>{' '}
-                  from last month
+                  {t('dashboard.fromLastMonth')}
                 </p>
               </CardContent>
             </Card>
@@ -366,9 +369,9 @@ export function Dashboard() {
           <CardHeader className="pb-2 p-4 border-b bg-gradient-to-r from-blue-50/50 to-indigo-50/50">
             <CardTitle className="flex items-center gap-2 text-base">
               <Activity className="h-4 w-4 text-blue-600" />
-              Recent Activity
+              {t('dashboard.recentActivity')}
             </CardTitle>
-            <CardDescription>Latest changes to master data - Click to view details</CardDescription>
+            <CardDescription>{t('dashboard.recentActivityDesc')}</CardDescription>
           </CardHeader>
           <CardContent className="p-4">
             <div className="space-y-3">
@@ -398,13 +401,13 @@ export function Dashboard() {
                       <p className="text-xs text-neutral-600">{activity.entity}</p>
                       <p className="text-xs text-neutral-500 mt-0.5 flex items-center gap-1">
                         <Clock className="h-3 w-3" />
-                        by {activity.user} • {activity.time}
+                        {t('dashboard.by')} {activity.user} • {activity.time}
                       </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <Badge variant={activity.status === 'completed' ? 'default' : 'outline'} className="text-xs">
-                      {activity.status}
+                      {t(`status.${activity.status}`)}
                     </Badge>
                     <ArrowRight className="h-3 w-3 text-neutral-400" />
                   </div>
@@ -418,9 +421,9 @@ export function Dashboard() {
           <CardHeader className="pb-2 p-4 border-b bg-gradient-to-r from-green-50/50 to-emerald-50/50">
             <CardTitle className="flex items-center gap-2 text-base">
               <BarChart3 className="h-4 w-4 text-green-600" />
-              Data Completeness
+              {t('dashboard.dataCompleteness')}
             </CardTitle>
-            <CardDescription>Master data quality metrics - Click to view details</CardDescription>
+            <CardDescription>{t('dashboard.dataCompletenessDesc')}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3 p-4">
             <div 
@@ -437,7 +440,7 @@ export function Dashboard() {
               }}
             >
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-sm text-neutral-600">Organizations</span>
+                <span className="text-sm text-neutral-600">{t('dashboard.organizations')}</span>
                 <span className="text-sm text-neutral-900">100%</span>
               </div>
               <Progress value={100} className="h-1.5" />
@@ -456,7 +459,7 @@ export function Dashboard() {
               }}
             >
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-sm text-neutral-600">Profit Centers</span>
+                <span className="text-sm text-neutral-600">{t('dashboard.profitCenters')}</span>
                 <span className="text-sm text-neutral-900">95%</span>
               </div>
               <Progress value={95} className="h-1.5" />
@@ -475,7 +478,7 @@ export function Dashboard() {
               }}
             >
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-sm text-neutral-600">Cost Centers</span>
+                <span className="text-sm text-neutral-600">{t('dashboard.costCenters')}</span>
                 <span className="text-sm text-neutral-900">88%</span>
               </div>
               <Progress value={88} className="h-1.5" />
@@ -494,7 +497,7 @@ export function Dashboard() {
               }}
             >
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-sm text-neutral-600">Geographic Data</span>
+                <span className="text-sm text-neutral-600">{t('dashboard.geographicData')}</span>
                 <span className="text-sm text-neutral-900">92%</span>
               </div>
               <Progress value={92} className="h-1.5" />
@@ -508,9 +511,9 @@ export function Dashboard() {
           <CardHeader className="pb-2 p-4 border-b bg-gradient-to-r from-yellow-50/50 to-orange-50/50">
             <CardTitle className="flex items-center gap-2 text-base">
               <AlertCircle className="h-4 w-4 text-yellow-600" />
-              Pending Approvals
+              {t('dashboard.pendingApprovals')}
             </CardTitle>
-            <CardDescription>Items requiring Maker-Checker review - Click to review</CardDescription>
+            <CardDescription>{t('dashboard.pendingApprovalsDesc')}</CardDescription>
           </CardHeader>
           <CardContent className="p-4">
             <div className="space-y-2.5">
@@ -528,11 +531,11 @@ export function Dashboard() {
                 }}
               >
                 <div>
-                  <p className="text-sm text-neutral-900">Cost Center: Marketing Operations</p>
-                  <p className="text-xs text-neutral-600">Submitted by Emma Williams</p>
+                  <p className="text-sm text-neutral-900">{t('dashboard.costCenterLabel')}: {t('activity.marketingOperations')}</p>
+                  <p className="text-xs text-neutral-600">{t('dashboard.submittedBy')} {t('user.emmaWilliams')}</p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Badge variant="outline" className="bg-white text-xs">Review</Badge>
+                  <Badge variant="outline" className="bg-white text-xs">{t('status.review')}</Badge>
                   <ArrowRight className="h-4 w-4 text-yellow-600" />
                 </div>
               </div>
@@ -550,11 +553,11 @@ export function Dashboard() {
                 }}
               >
                 <div>
-                  <p className="text-sm text-neutral-900">Bulk Import: 15 new locations</p>
-                  <p className="text-xs text-neutral-600">Submitted by John Smith</p>
+                  <p className="text-sm text-neutral-900">{t('dashboard.bulkImport')}: 15 {t('dashboard.newLocations')}</p>
+                  <p className="text-xs text-neutral-600">{t('dashboard.submittedBy')} {t('user.johnSmith')}</p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Badge variant="outline" className="bg-white text-xs">Review</Badge>
+                  <Badge variant="outline" className="bg-white text-xs">{t('status.review')}</Badge>
                   <ArrowRight className="h-4 w-4 text-yellow-600" />
                 </div>
               </div>
@@ -566,9 +569,9 @@ export function Dashboard() {
           <CardHeader className="pb-2 p-4 border-b bg-gradient-to-r from-purple-50/50 to-pink-50/50">
             <CardTitle className="flex items-center gap-2 text-base">
               <Globe className="h-4 w-4 text-purple-600" />
-              Geographic Coverage
+              {t('dashboard.geographicCoverage')}
             </CardTitle>
-            <CardDescription>Master data by region - Click to explore</CardDescription>
+            <CardDescription>{t('dashboard.geographicCoverageDesc')}</CardDescription>
           </CardHeader>
           <CardContent className="p-4">
             <div className="space-y-3">
@@ -589,10 +592,10 @@ export function Dashboard() {
               >
                 <div className="flex items-center gap-2">
                   <Globe className="h-4 w-4 text-neutral-400" />
-                  <span className="text-sm text-neutral-600">EMEA</span>
+                  <span className="text-sm text-neutral-600">{t('dashboard.regionEMEA')}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm text-neutral-900">1 org • 3 centers</span>
+                  <span className="text-sm text-neutral-900">1 {t('dashboard.org')} • 3 {t('dashboard.centers')}</span>
                   <ArrowRight className="h-3 w-3 text-neutral-400" />
                 </div>
               </div>
@@ -613,10 +616,10 @@ export function Dashboard() {
               >
                 <div className="flex items-center gap-2">
                   <Globe className="h-4 w-4 text-neutral-400" />
-                  <span className="text-sm text-neutral-600">Americas</span>
+                  <span className="text-sm text-neutral-600">{t('dashboard.regionAmericas')}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm text-neutral-900">1 org • 2 centers</span>
+                  <span className="text-sm text-neutral-900">1 {t('dashboard.org')} • 2 {t('dashboard.centers')}</span>
                   <ArrowRight className="h-3 w-3 text-neutral-400" />
                 </div>
               </div>
@@ -637,10 +640,10 @@ export function Dashboard() {
               >
                 <div className="flex items-center gap-2">
                   <Globe className="h-4 w-4 text-neutral-400" />
-                  <span className="text-sm text-neutral-600">APAC</span>
+                  <span className="text-sm text-neutral-600">{t('dashboard.regionAPAC')}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm text-neutral-900">0 orgs</span>
+                  <span className="text-sm text-neutral-900">0 {t('dashboard.orgs')}</span>
                   <ArrowRight className="h-3 w-3 text-neutral-400" />
                 </div>
               </div>

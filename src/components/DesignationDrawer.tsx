@@ -11,6 +11,7 @@ import { ScrollArea } from './ui/scroll-area';
 import { Briefcase, Info, Clock } from 'lucide-react';
 import { toast } from 'sonner@2.0.3';
 import { sanitizeInput, isValidCode, validateFormData } from '../lib/securityUtils';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface DesignationDrawerProps {
   open: boolean;
@@ -26,6 +27,7 @@ export function DesignationDrawer({
   onSave,
 }: DesignationDrawerProps) {
   const [formData, setFormData] = useState<Partial<Designation>>({});
+  const { t, dir } = useLanguage();
 
   useEffect(() => {
     if (designation) {
@@ -53,7 +55,7 @@ export function DesignationDrawer({
 
     // Additional validation
     if (formData.code && !isValidCode(formData.code)) {
-      toast.error('Designation code must be alphanumeric (2-20 characters)');
+      toast.error(t('toast.codeInvalid'));
       return;
     }
 
@@ -73,20 +75,20 @@ export function DesignationDrawer({
     } as Designation;
 
     onSave(savedDesignation);
-    toast.success(`Designation ${designation ? 'updated' : 'created'} successfully`);
+    toast.success(designation ? t('toast.designationUpdated') : t('toast.designationCreated'));
     onOpenChange(false);
   };
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-[80vw] sm:w-[540px] p-0 flex flex-col">
+      <SheetContent className="w-[80vw] sm:w-[540px] p-0 flex flex-col" dir={dir}>
         <SheetHeader className="px-6 py-4 border-b bg-gradient-to-r from-purple-50 to-pink-50">
           <SheetTitle className="flex items-center gap-2">
             <Briefcase className="h-5 w-5 text-purple-600" />
-            {designation ? 'Edit' : 'New'} Designation
+            {designation ? t('desigDrawer.edit') : t('desigDrawer.new')} {t('desigDrawer.title')}
           </SheetTitle>
           <SheetDescription>
-            {designation ? 'Update job title and role information' : 'Create a new designation'}
+            {designation ? t('desigDrawer.editDescription') : t('desigDrawer.createDescription')}
           </SheetDescription>
         </SheetHeader>
 
@@ -95,11 +97,11 @@ export function DesignationDrawer({
             <TabsList>
               <TabsTrigger value="details">
                 <Info className="h-4 w-4 mr-2" />
-                Details
+                {t('desigDrawer.tabDetails')}
               </TabsTrigger>
               <TabsTrigger value="activity">
                 <Clock className="h-4 w-4 mr-2" />
-                Activity Log
+                {t('desigDrawer.tabActivityLog')}
               </TabsTrigger>
             </TabsList>
           </div>
@@ -109,22 +111,22 @@ export function DesignationDrawer({
               <TabsContent value="details" className="mt-0 space-y-4">
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="jobTitle">Job Title *</Label>
+                    <Label htmlFor="jobTitle">{t('desigDrawer.jobTitle')} *</Label>
                     <Input
                       id="jobTitle"
                       value={formData.jobTitle || ''}
                       onChange={(e) => setFormData({ ...formData, jobTitle: e.target.value })}
-                      placeholder="Senior Software Engineer"
+                      placeholder={t('desigDrawer.jobTitlePlaceholder')}
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="code">Code *</Label>
+                    <Label htmlFor="code">{t('desigDrawer.code')} *</Label>
                     <Input
                       id="code"
                       value={formData.code || ''}
                       onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
-                      placeholder="SSE-001"
+                      placeholder={t('desigDrawer.codePlaceholder')}
                       maxLength={20}
                     />
                   </div>
@@ -132,73 +134,73 @@ export function DesignationDrawer({
 
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="gradeLevel">Grade Level</Label>
+                    <Label htmlFor="gradeLevel">{t('desigDrawer.gradeLevel')}</Label>
                     <Select
                       value={formData.gradeLevel || ''}
                       onValueChange={(value) => setFormData({ ...formData, gradeLevel: value })}
                     >
                       <SelectTrigger id="gradeLevel">
-                        <SelectValue placeholder="Select grade level" />
+                        <SelectValue placeholder={t('desigDrawer.selectGradeLevel')} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="L1">L1 - Entry Level</SelectItem>
-                        <SelectItem value="L2">L2 - Junior</SelectItem>
-                        <SelectItem value="L3">L3 - Mid-Level</SelectItem>
-                        <SelectItem value="L4">L4 - Senior</SelectItem>
-                        <SelectItem value="L5">L5 - Lead</SelectItem>
-                        <SelectItem value="L6">L6 - Principal</SelectItem>
-                        <SelectItem value="L7">L7 - Director</SelectItem>
-                        <SelectItem value="L8">L8 - VP</SelectItem>
-                        <SelectItem value="L9">L9 - Executive</SelectItem>
+                        <SelectItem value="L1">{t('desigDrawer.gradeL1')}</SelectItem>
+                        <SelectItem value="L2">{t('desigDrawer.gradeL2')}</SelectItem>
+                        <SelectItem value="L3">{t('desigDrawer.gradeL3')}</SelectItem>
+                        <SelectItem value="L4">{t('desigDrawer.gradeL4')}</SelectItem>
+                        <SelectItem value="L5">{t('desigDrawer.gradeL5')}</SelectItem>
+                        <SelectItem value="L6">{t('desigDrawer.gradeL6')}</SelectItem>
+                        <SelectItem value="L7">{t('desigDrawer.gradeL7')}</SelectItem>
+                        <SelectItem value="L8">{t('desigDrawer.gradeL8')}</SelectItem>
+                        <SelectItem value="L9">{t('desigDrawer.gradeL9')}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="function">Function</Label>
+                    <Label htmlFor="function">{t('desigDrawer.function')}</Label>
                     <Select
                       value={formData.function || ''}
                       onValueChange={(value) => setFormData({ ...formData, function: value })}
                     >
                       <SelectTrigger id="function">
-                        <SelectValue placeholder="Select function" />
+                        <SelectValue placeholder={t('desigDrawer.selectFunction')} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="Engineering">Engineering</SelectItem>
-                        <SelectItem value="Sales">Sales</SelectItem>
-                        <SelectItem value="Marketing">Marketing</SelectItem>
-                        <SelectItem value="HR">HR</SelectItem>
-                        <SelectItem value="Finance">Finance</SelectItem>
-                        <SelectItem value="Operations">Operations</SelectItem>
-                        <SelectItem value="Support">Support</SelectItem>
+                        <SelectItem value="Engineering">{t('desigDrawer.functionEngineering')}</SelectItem>
+                        <SelectItem value="Sales">{t('desigDrawer.functionSales')}</SelectItem>
+                        <SelectItem value="Marketing">{t('desigDrawer.functionMarketing')}</SelectItem>
+                        <SelectItem value="HR">{t('desigDrawer.functionHR')}</SelectItem>
+                        <SelectItem value="Finance">{t('desigDrawer.functionFinance')}</SelectItem>
+                        <SelectItem value="Operations">{t('desigDrawer.functionOperations')}</SelectItem>
+                        <SelectItem value="Support">{t('desigDrawer.functionSupport')}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="description">Description</Label>
+                  <Label htmlFor="description">{t('desigDrawer.description')}</Label>
                   <Textarea
                     id="description"
                     value={formData.description || ''}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    placeholder="Job responsibilities and requirements"
+                    placeholder={t('desigDrawer.descriptionPlaceholder')}
                     rows={3}
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="status">Status</Label>
+                  <Label htmlFor="status">{t('desigDrawer.status')}</Label>
                   <Select
                     value={formData.status || 'Active'}
                     onValueChange={(value: any) => setFormData({ ...formData, status: value })}
                   >
                     <SelectTrigger id="status">
-                      <SelectValue placeholder="Select status" />
+                      <SelectValue placeholder={t('desigDrawer.selectStatus')} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Active">Active</SelectItem>
-                      <SelectItem value="Inactive">Inactive</SelectItem>
+                      <SelectItem value="Active">{t('status.active')}</SelectItem>
+                      <SelectItem value="Inactive">{t('status.inactive')}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -208,12 +210,12 @@ export function DesignationDrawer({
                 {designation && (
                   <div className="space-y-3">
                     <div className="text-sm">
-                      <p className="text-neutral-600">Created by</p>
+                      <p className="text-neutral-600">{t('desigDrawer.createdBy')}</p>
                       <p className="text-neutral-900">{designation.createdBy}</p>
                       <p className="text-xs text-neutral-500">{designation.createdOn}</p>
                     </div>
                     <div className="text-sm">
-                      <p className="text-neutral-600">Last modified by</p>
+                      <p className="text-neutral-600">{t('desigDrawer.lastModifiedBy')}</p>
                       <p className="text-neutral-900">{designation.lastModifiedBy}</p>
                       <p className="text-xs text-neutral-500">{designation.lastModifiedOn}</p>
                     </div>
@@ -226,10 +228,10 @@ export function DesignationDrawer({
 
         <div className="border-t px-6 py-4 bg-gradient-to-r from-purple-50 to-pink-50 flex items-center justify-between">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t('desigDrawer.cancel')}
           </Button>
           <Button onClick={handleSave} className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700">
-            Save
+            {t('desigDrawer.save')}
           </Button>
         </div>
       </SheetContent>

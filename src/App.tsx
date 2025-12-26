@@ -4,7 +4,7 @@ import { Sidebar } from './components/Sidebar';
 import { Footer } from './components/Footer';
 import { Dashboard } from './components/Dashboard';
 import { OrganizationList } from './components/OrganizationList';
-import { GeographicMaster } from './components/GeographicMaster';
+import { GeographicMaster } from './components/GeographicMaster_NEW';
 import { MasterDataTable } from './components/MasterDataTable';
 import { SecurityAnnotations } from './components/SecurityAnnotations';
 import { TestCases } from './components/TestCases';
@@ -16,6 +16,8 @@ import { LocationDrawer } from './components/LocationDrawer';
 import { ProfitCenterDrawer } from './components/ProfitCenterDrawer';
 import { CostCenterDrawer } from './components/CostCenterDrawer';
 import { Toaster } from './components/ui/sonner';
+import { LanguageProvider, useLanguage } from './contexts/LanguageContext';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import {
   Users,
   FileText,
@@ -35,7 +37,8 @@ import { Badge } from './components/ui/badge';
 import { toast } from 'sonner@2.0.3';
 import { ProfitCenter, CostCenter, Department, Designation, BusinessUnit, Location } from './types';
 
-export default function App() {
+function AppContent() {
+  const { t } = useLanguage();
   const [activeView, setActiveView] = useState('dashboard');
   const [profitCenters, setProfitCenters] = useState(mockProfitCenters);
   const [costCenters, setCostCenters] = useState(mockCostCenters);
@@ -93,32 +96,32 @@ export default function App() {
   // Delete handlers
   const handleDeleteProfitCenter = (item: ProfitCenter) => {
     setProfitCenters(prev => prev.filter(pc => pc.id !== item.id));
-    toast.success('Profit center deleted successfully');
+    toast.success(t('toast.profitCenterDeleted'));
   };
 
   const handleDeleteCostCenter = (item: CostCenter) => {
     setCostCenters(prev => prev.filter(cc => cc.id !== item.id));
-    toast.success('Cost center deleted successfully');
+    toast.success(t('toast.costCenterDeleted'));
   };
 
   const handleDeleteDepartment = (item: Department) => {
     setDepartments(prev => prev.filter(d => d.id !== item.id));
-    toast.success('Department deleted successfully');
+    toast.success(t('toast.departmentDeleted'));
   };
 
   const handleDeleteDesignation = (item: Designation) => {
     setDesignations(prev => prev.filter(d => d.id !== item.id));
-    toast.success('Designation deleted successfully');
+    toast.success(t('toast.designationDeleted'));
   };
 
   const handleDeleteBusinessUnit = (item: BusinessUnit) => {
     setBusinessUnits(prev => prev.filter(bu => bu.id !== item.id));
-    toast.success('Business unit deleted successfully');
+    toast.success(t('toast.businessUnitDeleted'));
   };
 
   const handleDeleteLocation = (item: Location) => {
     setLocations(prev => prev.filter(l => l.id !== item.id));
-    toast.success('Location deleted successfully');
+    toast.success(t('toast.locationDeleted'));
   };
 
   // Save handlers for drawers
@@ -187,22 +190,22 @@ export default function App() {
       case 'profit-centers':
         return (
           <MasterDataTable
-            title="Profit Centers"
-            description="Manage profit center hierarchy"
+            title={t('profitCenter.title')}
+            description={t('profitCenter.description')}
             icon={Users}
             data={profitCenters}
             columns={[
-              { key: 'profitCenterName', label: 'Name' },
-              { key: 'code', label: 'Code' },
-              { key: 'organizationId', label: 'Organization' },
-              { key: 'region', label: 'Region' },
-              { key: 'functionalCurrency', label: 'Currency' },
+              { key: 'profitCenterName', label: t('table.name') },
+              { key: 'code', label: t('table.code') },
+              { key: 'organizationId', label: t('table.organization') },
+              { key: 'region', label: t('table.region') },
+              { key: 'functionalCurrency', label: t('table.currency') },
               {
                 key: 'costingMethod',
-                label: 'Costing Method',
+                label: t('table.costingMethod'),
                 render: (item) => <Badge variant="outline">{item.costingMethod}</Badge>,
               },
-              { key: 'status', label: 'Status' },
+              { key: 'status', label: t('table.status') },
             ]}
             searchFields={['profitCenterName', 'code', 'region']}
             exportFilename="profit-centers"
@@ -218,29 +221,29 @@ export default function App() {
       case 'cost-centers':
         return (
           <MasterDataTable
-            title="Cost Centers"
-            description="Manage cost centers"
+            title={t('costCenter.title')}
+            description={t('costCenter.description')}
             icon={Users}
             data={costCenters}
             columns={[
-              { key: 'costCenterName', label: 'Name' },
-              { key: 'code', label: 'Code' },
-              { key: 'function', label: 'Function' },
+              { key: 'costCenterName', label: t('table.name') },
+              { key: 'code', label: t('table.code') },
+              { key: 'function', label: t('table.function') },
               {
                 key: 'costCategory',
-                label: 'Category',
+                label: t('table.category'),
                 render: (item) => <Badge variant="outline">{item.costCategory}</Badge>,
               },
               {
                 key: 'budgetAllocation',
-                label: 'Budget',
+                label: t('table.budget'),
                 render: (item) => `£${item.budgetAllocation.toLocaleString()}`,
               },
-              { key: 'status', label: 'Status' },
+              { key: 'status', label: t('table.status') },
             ]}
             searchFields={['costCenterName', 'code', 'function']}
             exportFilename="cost-centers"
-            onAdd={() => toast.info('Add Cost Center - Opens drawer')}
+            onAdd={() => toast.info(t('toast.addCostCenter'))}
             onEdit={handleEditCostCenter}
             onDelete={handleDeleteCostCenter}
           />
@@ -249,24 +252,24 @@ export default function App() {
       case 'departments':
         return (
           <MasterDataTable
-            title="Departments"
-            description="Manage organizational departments and functions"
+            title={t('department.title')}
+            description={t('department.description')}
             icon={Users}
             data={departments}
             columns={[
-              { key: 'departmentName', label: 'Department Name' },
-              { key: 'code', label: 'Code' },
+              { key: 'departmentName', label: t('table.departmentName') },
+              { key: 'code', label: t('table.code') },
               {
                 key: 'headId',
-                label: 'Head',
+                label: t('table.head'),
                 render: (item) => {
                   const user = mockUsers.find(u => u.id === item.headId);
                   return user?.name || item.headId;
                 },
               },
-              { key: 'function', label: 'Function' },
-              { key: 'description', label: 'Description' },
-              { key: 'status', label: 'Status' },
+              { key: 'function', label: t('table.function') },
+              { key: 'description', label: t('table.description') },
+              { key: 'status', label: t('table.status') },
             ]}
             searchFields={['departmentName', 'code', 'function']}
             exportFilename="departments"
@@ -282,21 +285,21 @@ export default function App() {
       case 'designations':
         return (
           <MasterDataTable
-            title="Designations"
-            description="Manage job titles and role hierarchy"
+            title={t('designation.title')}
+            description={t('designation.description')}
             icon={FileText}
             data={designations}
             columns={[
-              { key: 'jobTitle', label: 'Job Title' },
-              { key: 'code', label: 'Code' },
+              { key: 'jobTitle', label: t('table.jobTitle') },
+              { key: 'code', label: t('table.code') },
               {
                 key: 'gradeLevel',
-                label: 'Grade',
+                label: t('table.grade'),
                 render: (item) => <Badge variant="secondary">{item.gradeLevel}</Badge>,
               },
-              { key: 'function', label: 'Function' },
-              { key: 'description', label: 'Description' },
-              { key: 'status', label: 'Status' },
+              { key: 'function', label: t('table.function') },
+              { key: 'description', label: t('table.description') },
+              { key: 'status', label: t('table.status') },
             ]}
             searchFields={['jobTitle', 'code', 'function']}
             exportFilename="designations"
@@ -312,24 +315,24 @@ export default function App() {
       case 'business-units':
         return (
           <MasterDataTable
-            title="Business Units"
-            description="Manage business unit structure"
+            title={t('businessUnit.title')}
+            description={t('businessUnit.description')}
             icon={Landmark}
             data={businessUnits}
             columns={[
-              { key: 'businessUnitName', label: 'Business Unit' },
-              { key: 'code', label: 'Code' },
-              { key: 'parentOrganizationId', label: 'Parent Org' },
+              { key: 'businessUnitName', label: t('table.businessUnit') },
+              { key: 'code', label: t('table.code') },
+              { key: 'parentOrganizationId', label: t('table.parentOrg') },
               {
                 key: 'headId',
-                label: 'Head',
+                label: t('table.head'),
                 render: (item) => {
                   const user = mockUsers.find(u => u.id === item.headId);
                   return user?.name || item.headId;
                 },
               },
-              { key: 'region', label: 'Region' },
-              { key: 'status', label: 'Status' },
+              { key: 'region', label: t('table.region') },
+              { key: 'status', label: t('table.status') },
             ]}
             searchFields={['businessUnitName', 'code', 'region']}
             exportFilename="business-units"
@@ -345,19 +348,19 @@ export default function App() {
       case 'locations':
         return (
           <MasterDataTable
-            title="Locations"
-            description="Manage office locations and facilities"
+            title={t('location.title')}
+            description={t('location.description')}
             icon={MapPin}
             data={locations}
             columns={[
-              { key: 'locationName', label: 'Location Name' },
-              { key: 'code', label: 'Code' },
-              { key: 'address', label: 'Address' },
-              { key: 'cityId', label: 'City' },
-              { key: 'countryId', label: 'Country' },
-              { key: 'timezone', label: 'Timezone' },
-              { key: 'currency', label: 'Currency' },
-              { key: 'status', label: 'Status' },
+              { key: 'locationName', label: t('table.locationName') },
+              { key: 'code', label: t('table.code') },
+              { key: 'address', label: t('table.address') },
+              { key: 'cityId', label: t('table.city') },
+              { key: 'countryId', label: t('table.country') },
+              { key: 'timezone', label: t('table.timezone') },
+              { key: 'currency', label: t('table.currency') },
+              { key: 'status', label: t('table.status') },
             ]}
             searchFields={['locationName', 'code', 'address']}
             exportFilename="locations"
@@ -394,17 +397,15 @@ export default function App() {
   };
 
   return (
-    <>
-      <div className="flex h-screen flex-col bg-gradient-to-br from-neutral-50 via-blue-50/30 to-purple-50/20">
-        <Header />
-        <div className="flex flex-1 overflow-hidden relative">
-          <Sidebar activeView={activeView} onViewChange={setActiveView} />
-          <main className="flex-1 overflow-hidden bg-gradient-to-br from-white via-neutral-50/50 to-blue-50/30">
-            {renderContent()}
-          </main>
-        </div>
-        <Footer />
+    <div className="flex h-screen flex-col bg-gradient-to-br from-neutral-50 via-blue-50/30 to-purple-50/20">
+      <Header />
+      <div className="flex flex-1 overflow-hidden relative">
+        <Sidebar activeView={activeView} onViewChange={setActiveView} />
+        <main className="flex-1 overflow-hidden bg-gradient-to-br from-white via-neutral-50/50 to-blue-50/30">
+          {renderContent()}
+        </main>
       </div>
+      <Footer />
       <Toaster position="top-right" richColors />
       
       {/* Master Data Drawers */}
@@ -449,6 +450,16 @@ export default function App() {
         costCenter={editingCostCenter}
         onSave={handleSaveCostCenter}
       />
-    </>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <LanguageProvider>
+        <AppContent />
+      </LanguageProvider>
+    </ErrorBoundary>
   );
 }

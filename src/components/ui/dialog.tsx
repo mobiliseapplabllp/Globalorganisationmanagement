@@ -5,6 +5,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog@1.1.6";
 import { XIcon } from "lucide-react@0.487.0";
 
 import { cn } from "./utils";
+import { VisuallyHidden } from "./visually-hidden";
 
 function Dialog({
   ...props
@@ -46,6 +47,32 @@ function DialogOverlay({
   );
 }
 
+/**
+ * DialogContent component
+ * 
+ * ACCESSIBILITY REQUIREMENT:
+ * This component MUST be used with either:
+ * 1. A visible DialogTitle
+ * 2. A DialogTitle wrapped in VisuallyHidden (for screen readers)
+ * 3. AND/OR a DialogDescription or aria-describedby attribute
+ * 
+ * Example:
+ * <DialogContent>
+ *   <DialogHeader>
+ *     <DialogTitle>Title</DialogTitle>
+ *     <DialogDescription>Description</DialogDescription>
+ *   </DialogHeader>
+ *   {content}
+ * </DialogContent>
+ * 
+ * Or with hidden title:
+ * <DialogContent aria-describedby={undefined}>
+ *   <VisuallyHidden>
+ *     <DialogTitle>Hidden Title</DialogTitle>
+ *   </VisuallyHidden>
+ *   {content}
+ * </DialogContent>
+ */
 function DialogContent({
   className,
   children,
@@ -132,4 +159,5 @@ export {
   DialogPortal,
   DialogTitle,
   DialogTrigger,
+  VisuallyHidden,
 };

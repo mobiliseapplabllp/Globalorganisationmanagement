@@ -20,34 +20,36 @@ import { Button } from './ui/button';
 import { ScrollArea } from './ui/scroll-area';
 import { Separator } from './ui/separator';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface SidebarProps {
   activeView: string;
   onViewChange: (view: string) => void;
 }
 
-const menuItems = [
-  { id: 'dashboard', label: 'Dashboard', icon: Home },
-  { id: 'organizations', label: 'Organizations', icon: Building2 },
-  { id: 'profit-centers', label: 'Profit Centers', icon: DollarSign },
-  { id: 'cost-centers', label: 'Cost Centers', icon: Briefcase },
-  { separator: true },
-  { id: 'departments', label: 'Departments', icon: Users },
-  { id: 'designations', label: 'Designations', icon: FileText },
-  { id: 'business-units', label: 'Business Units', icon: Landmark },
-  { id: 'locations', label: 'Locations', icon: MapPin },
-  { separator: true },
-  { id: 'countries', label: 'Countries', icon: Globe },
-  { id: 'states', label: 'States / Provinces', icon: Map },
-  { id: 'cities', label: 'Cities', icon: MapPin },
-  { separator: true },
-  { id: 'api-docs', label: 'API Documentation', icon: Code },
-  { id: 'security', label: 'Security & Compliance', icon: Shield },
-  { id: 'test-cases', label: 'Test Cases', icon: FlaskConical },
-];
-
 export function Sidebar({ activeView, onViewChange }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
+  const { t, isRTL } = useLanguage();
+
+  const menuItems = [
+    { id: 'dashboard', labelKey: 'sidebar.dashboard', icon: Home },
+    { id: 'organizations', labelKey: 'sidebar.organizations', icon: Building2 },
+    { id: 'profit-centers', labelKey: 'sidebar.profitCenters', icon: DollarSign },
+    { id: 'cost-centers', labelKey: 'sidebar.costCenters', icon: Briefcase },
+    { separator: true },
+    { id: 'departments', labelKey: 'sidebar.departments', icon: Users },
+    { id: 'designations', labelKey: 'sidebar.designations', icon: FileText },
+    { id: 'business-units', labelKey: 'sidebar.businessUnits', icon: Landmark },
+    { id: 'locations', labelKey: 'sidebar.locations', icon: MapPin },
+    { separator: true },
+    { id: 'countries', labelKey: 'sidebar.countries', icon: Globe },
+    { id: 'states', labelKey: 'sidebar.states', icon: Map },
+    { id: 'cities', labelKey: 'sidebar.cities', icon: MapPin },
+    { separator: true },
+    { id: 'api-docs', labelKey: 'sidebar.apiDocs', icon: Code },
+    { id: 'security', labelKey: 'sidebar.securityCompliance', icon: Shield },
+    { id: 'test-cases', labelKey: 'sidebar.testCases', icon: FlaskConical },
+  ];
 
   return (
     <aside
@@ -57,7 +59,7 @@ export function Sidebar({ activeView, onViewChange }: SidebarProps) {
       )}
     >
       <div className="flex h-16 items-center justify-between px-4 border-b bg-gradient-to-r from-white to-blue-50/30 shrink-0">
-        {!collapsed && <span className="text-neutral-900">Master Data</span>}
+        {!collapsed && <span className="text-neutral-900">{t('sidebar.masterData')}</span>}
         <Button
           variant="ghost"
           size="icon"
@@ -80,24 +82,23 @@ export function Sidebar({ activeView, onViewChange }: SidebarProps) {
                     <Tooltip key={item.id} delayDuration={0}>
                       <TooltipTrigger asChild>
                         <Button
-                          variant={activeView === item.id ? 'secondary' : 'ghost'}
+                          variant={activeView === item.id ? 'default' : 'ghost'}
                           className={cn(
-                            'w-full justify-start gap-3 transition-all',
-                            collapsed && 'justify-center px-2',
-                            activeView === item.id && 'bg-gradient-to-r from-blue-100 to-indigo-100 text-blue-900 shadow-sm'
+                            'w-full justify-start transition-all',
+                            collapsed ? 'px-2' : 'px-3',
+                            activeView === item.id
+                              ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-md'
+                              : 'hover:bg-blue-100 text-neutral-700'
                           )}
-                          onClick={() => onViewChange(item.id)}
+                          onClick={() => onViewChange(item.id!)}
                         >
-                          <item.icon className={cn(
-                            "h-4 w-4 shrink-0",
-                            activeView === item.id && "text-blue-600"
-                          )} />
-                          {!collapsed && <span className="truncate">{item.label}</span>}
+                          <item.icon className={cn('h-5 w-5 shrink-0', !collapsed && 'mr-3')} />
+                          {!collapsed && <span className="truncate">{t(item.labelKey!)}</span>}
                         </Button>
                       </TooltipTrigger>
                       {collapsed && (
-                        <TooltipContent side="right">
-                          {item.label}
+                        <TooltipContent side="right" className="ml-2">
+                          {t(item.labelKey!)}
                         </TooltipContent>
                       )}
                     </Tooltip>
@@ -107,12 +108,6 @@ export function Sidebar({ activeView, onViewChange }: SidebarProps) {
             </TooltipProvider>
           </div>
         </ScrollArea>
-      </div>
-
-      <div className="border-t p-4 shrink-0">
-        <div className={cn('text-xs text-neutral-600', collapsed && 'text-center')}>
-          {collapsed ? 'v2.0' : 'Version 2.0.1'}
-        </div>
       </div>
     </aside>
   );
